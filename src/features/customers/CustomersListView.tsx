@@ -1,0 +1,741 @@
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from 'react';
+import {
+  Kanban,
+  List,
+  MapPin,
+  MessageCircle,
+  MessageSquare,
+  MoreHorizontal,
+  Palette,
+  Pin,
+  Plus,
+  Search,
+  UserRound,
+  Wrench,
+} from 'lucide-react';
+import {
+  CustomerTagChips,
+  CustomerTagContextMenu,
+} from '@/components/ui/CustomerTagPicker/CustomerTagPicker';
+import { LossReasonModal } from '@/components/ui/LossReasonModal/LossReasonModal';
+import { PinnedCustomerSquareGrid } from '@/components/ui/PinnedCustomerSquareGrid/PinnedCustomerSquareGrid';
+import { QuickStageMenu } from '@/components/ui/QuickStageMenu/QuickStageMenu';
+import {
+  PRODUCT_GROUP_LABELS,
+  STAGE_DEFINITIONS,
+  getCustomerCardColorMeta,
+} from '@/domain/constants';
+import { isLostStage } from '@/domain/stages';
+import { buildWhatsAppUrl } from '@/domain/pricing';
+import { canWrite, getUnreadCustomerChatCount } from '@/domain/permissions';
+import { useCrmStore } from '@/store/useCrmStore';
+import type { Customer, CustomerStage, LostCustomerStage } from '@/types/crm';
+import { CustomersBoardView } from './CustomersBoardView';
+
+type CustomersViewMode = 'list' | 'board';
+type StageFilterValue = CustomerStage | 'all' | 'active_all' | 'lost_all';
+
+function readInitialViewMode(): CustomersViewMode {
+  try {
+    return localStorage.getItem('fcrm_customers_view') === 'board' ? 'board' : 'list';
+  } catch {
+    return 'list';
+  }
+}
+
+export function CustomersListView() {
+  const customers = useCrmStore((s) => s.customers);
+  const customerTags = useCrmStore((s) => s.customerTags);
+  const users = useCrmStore((s) => s.users);
+  const currentUser = useCrmStore((s) => s.user);
+  const customerMessages = useCrmStore((s) => s.customerMessages);
+  const tasks = useCrmStore((s) => s.tasks);
+  const openCustomer = useCrmStore((s) => s.openCustomer);
+  const updateCustomerStage = useCrmStore((s) => s.updateCustomerStage);
+  const updateCustomerTags = useCrmStore((s) => s.updateCustomerTags);
+  const updateCustomerCardColor = useCrmStore((s) => s.updateCustomerCardColor);
+  const toggleCustomerPin = useCrmStore((s) => s.toggleCustomerPin);
+  const createCustomerTag = useCrmStore((s) => s.createCustomerTag);
+  const deleteCustomerTag = useCrmStore((s) => s.deleteCustomerTag);
+  const setNewCustomerModalOpen = useCrmStore((s) => s.setNewCustomerModalOpen);
+
+  const [viewMode, setViewMode] = useState<CustomersViewMode>(readInitialViewMode);
+  const [query, setQuery] = useState('');
+  const [stageFilter, setStageFilter] = useState<StageFilterValue>('all');
+  const [countryFilter, setCountryFilter] = useState<string>('all');
+  const [tagFilter, setTagFilter] = useState<string>('all');
+  const [onlyInstallation, setOnlyInstallation] = useState(false);
+  const [lossTarget, setLossTarget] = useState<{
+    customer: Customer;
+    lossType?: LostCustomerStage;
+  } | null>(null);
+  const [tagMenuTarget, setTagMenuTarget] = useState<{
+    customerId: string;
+    anchor: { x: number; y: number };
+  } | null>(null);
+  const [rowMenuId, setRowMenuId] = useState<string | null>(null);
+  const rowMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!rowMenuId) return;
+    const handlePointerDown = (e: globalThis.MouseEvent) => {
+      if (rowMenuRef.current && !rowMenuRef.current.contains(e.target as Node)) {
+        setRowMenuId(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setRowMenuId(null);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [rowMenuId]);
+
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickUntilRef = useRef<number>(0);
+
+  const cancelLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    longPressOriginRef.current = null;
+  };
+
+  useEffect(() => cancelLongPress, []);
+
+  const writable = canWrite(currentUser);
+
+  const openTagContextMenu = (customerId: string, anchor: { x: number; y: number }) => {
+    if (!writable) return;
+    setTagMenuTarget({ customerId, anchor });
+  };
+
+  const handleRowContextMenu = (e: MouseEvent, customerId: string) => {
+    if (!writable) return;
+    e.preventDefault();
+    cancelLongPress();
+    openTagContextMenu(customerId, { x: e.clientX, y: e.clientY });
+  };
+
+  const handleRowTouchStart = (e: TouchEvent, customerId: string) => {
+    if (!writable || e.touches.length !== 1) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('a, input, textarea, select, [role="dialog"], [data-no-longpress]')) {
+      return;
+    }
+    cancelLongPress();
+    const touch = e.touches[0];
+    const x = touch.clientX;
+    const y = touch.clientY;
+    longPressOriginRef.current = { x, y };
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressTimerRef.current = null;
+      longPressOriginRef.current = null;
+      suppressClickUntilRef.current = Date.now() + 500;
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(15);
+      }
+      openTagContextMenu(customerId, { x, y });
+    }, 450);
+  };
+
+  const handleRowTouchMove = (e: TouchEvent) => {
+    if (longPressTimerRef.current === null || !longPressOriginRef.current || e.touches.length !== 1) {
+      return;
+    }
+    const touch = e.touches[0];
+    const dx = touch.clientX - longPressOriginRef.current.x;
+    const dy = touch.clientY - longPressOriginRef.current.y;
+    if (Math.hypot(dx, dy) > 10) {
+      cancelLongPress();
+    }
+  };
+
+  const handleRowOpenCustomer = (customerId: string, openChat?: boolean) => {
+    if (Date.now() < suppressClickUntilRef.current) return;
+    openCustomer(customerId, openChat);
+  };
+
+  const tagMenuCustomer = useMemo(
+    () => (tagMenuTarget ? customers.find((c) => c.id === tagMenuTarget.customerId) ?? null : null),
+    [customers, tagMenuTarget],
+  );
+
+  const handleSetViewMode = (mode: CustomersViewMode) => {
+    setViewMode(mode);
+    try {
+      localStorage.setItem('fcrm_customers_view', mode);
+    } catch {
+      // Ignore storage quota errors in restricted modes
+    }
+  };
+
+  const handleQuickStageChange = (customerId: string, stage: CustomerStage) => {
+    if (!writable) return;
+    void updateCustomerStage(customerId, stage, '', { suggestFollowUpToast: true });
+  };
+
+  const handleLossConfirm = async (lossType: LostCustomerStage, reason: string) => {
+    if (!writable || !lossTarget) return;
+    await updateCustomerStage(lossTarget.customer.id, lossType, reason);
+  };
+
+  const countries = useMemo(() => {
+    const set = new Set(customers.map((c) => c.country).filter(Boolean));
+    return [...set].sort((a, b) => a.localeCompare(b, 'bg'));
+  }, [customers]);
+
+  const filterStageOptions = useMemo(
+    () =>
+      STAGE_DEFINITIONS.filter(
+        (st) => !st.legacy || customers.some((c) => c.stage === 'rejected'),
+      ),
+    [customers],
+  );
+
+  const effectiveTagFilter = useMemo(
+    () => (tagFilter === 'all' || customerTags.some((t) => t.id === tagFilter) ? tagFilter : 'all'),
+    [tagFilter, customerTags],
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return customers.filter((c) => {
+      if (stageFilter === 'active_all' && (isLostStage(c.stage) || c.stage === 'completed')) {
+        return false;
+      }
+      if (stageFilter === 'lost_all' && !isLostStage(c.stage)) {
+        return false;
+      }
+      if (
+        stageFilter !== 'all' &&
+        stageFilter !== 'active_all' &&
+        stageFilter !== 'lost_all' &&
+        c.stage !== stageFilter
+      ) {
+        return false;
+      }
+      if (countryFilter !== 'all' && c.country !== countryFilter) return false;
+      if (effectiveTagFilter !== 'all' && !(c.tags ?? []).includes(effectiveTagFilter)) return false;
+      if (onlyInstallation && !c.includesInstallation) return false;
+      if (!q) return true;
+      const customerTagLabels = (c.tags ?? [])
+        .map((id) => customerTags.find((t) => t.id === id)?.label ?? '')
+        .join(' ');
+      return [
+        c.companyName,
+        c.contactName,
+        c.phone,
+        c.email,
+        c.country,
+        c.city,
+        c.rejectionReason,
+        customerTagLabels,
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [customers, customerTags, query, stageFilter, countryFilter, effectiveTagFilter, onlyInstallation]);
+
+  const pinnedCustomers = useMemo(
+    () =>
+      [...filtered.filter((c) => c.pinned)].sort((a, b) =>
+        (b.pinnedAt || b.updatedAt).localeCompare(a.pinnedAt || a.updatedAt),
+      ),
+    [filtered],
+  );
+
+  const regularCustomers = useMemo(
+    () => filtered.filter((c) => !c.pinned),
+    [filtered],
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-extrabold text-zinc-900 dark:text-white">Клиенти</h1>
+          <p className="text-xs text-zinc-500">
+            Показани: {filtered.length} / {customers.length} клиента
+            {writable && (
+              <>
+                <span className="hidden sm:inline"> · Десен клик: цвят, закачане и етикет</span>
+                <span className="sm:hidden"> · Задръжте: цвят, закачане и етикет</span>
+              </>
+            )}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {/* List / Board Switcher */}
+          <div
+            role="group"
+            aria-label="Режим на преглед на клиенти"
+            className="inline-flex rounded-xl border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900"
+          >
+            <button
+              type="button"
+              aria-pressed={viewMode === 'list'}
+              onClick={() => handleSetViewMode('list')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                viewMode === 'list'
+                  ? 'bg-[#111827] text-[#F37321] dark:bg-[#F37321] dark:text-[#111827]'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              Списък
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'board'}
+              onClick={() => handleSetViewMode('board')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                viewMode === 'board'
+                  ? 'bg-[#111827] text-[#F37321] dark:bg-[#F37321] dark:text-[#111827]'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+              }`}
+            >
+              <Kanban className="h-3.5 w-3.5" />
+              Табло
+            </button>
+          </div>
+
+          {writable && (
+            <button
+              type="button"
+              onClick={() => setNewCustomerModalOpen(true)}
+              className="kcrm-orange-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs lg:hidden"
+            >
+              <Plus className="h-4 w-4 stroke-[2.5]" />
+              Нов клиент
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Search & Filters */}
+      <div className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-3 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="relative">
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Търси фирма, лице за контакт, телефон, държава, град или причина за загуба..."
+            aria-label="Търси клиент"
+            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 ps-9 pe-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#F37321] focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Филтрирай по етап"
+            value={stageFilter}
+            onChange={(e) => setStageFilter(e.target.value as StageFilterValue)}
+            className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+          >
+            <option value="all">Всички етапи</option>
+            <option value="active_all">Всички активни процеси</option>
+            <option value="lost_all">Всички загубени</option>
+            {filterStageOptions.map((st) => (
+              <option key={st.id} value={st.id}>
+                {st.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Филтрирай по държава"
+            value={countryFilter}
+            onChange={(e) => setCountryFilter(e.target.value)}
+            className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+          >
+            <option value="all">Всички държави</option>
+            {countries.map((country) => (
+              <option key={country} value={country}>
+                {country}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Филтрирай по етикет"
+            value={effectiveTagFilter}
+            onChange={(e) => setTagFilter(e.target.value)}
+            className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+          >
+            <option value="all">Всички етикети</option>
+            {customerTags.map((tag) => (
+              <option key={tag.id} value={tag.id}>
+                {tag.label}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setOnlyInstallation((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+              onlyInstallation
+                ? 'border-[#F37321] bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-200'
+                : 'border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300'
+            }`}
+          >
+            <Wrench className="h-3.5 w-3.5" />
+            С включен монтаж
+          </button>
+        </div>
+      </div>
+
+      {/* Pinned Customers Compact Square Showcase */}
+      {pinnedCustomers.length > 0 && (
+        <PinnedCustomerSquareGrid
+          customers={pinnedCustomers}
+          customerTags={customerTags}
+          users={users}
+          currentUserId={currentUser?.id}
+          customerMessages={customerMessages}
+          tasks={tasks}
+          writable={writable}
+          onOpenCustomer={(id, openChat) => openCustomer(id, openChat)}
+          onTogglePin={(id) => void toggleCustomerPin(id)}
+          onOpenCardMenu={openTagContextMenu}
+          onChangeStage={handleQuickStageChange}
+          onRequestLost={(customer, lossType) => setLossTarget({ customer, lossType })}
+        />
+      )}
+
+      {/* Customers Content: Empty / Board / List */}
+      {filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-zinc-300 bg-white py-14 text-center dark:border-zinc-700 dark:bg-zinc-900">
+          <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+            Няма намерени съвпадащи клиенти.
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            От бутона <strong>+</strong> отдолу можете да добавите нов клиент или да импортирате списък от Excel.
+          </p>
+        </div>
+      ) : viewMode === 'board' ? (
+        <CustomersBoardView
+          customers={filtered}
+          customerTags={customerTags}
+          users={users}
+          currentUserId={currentUser?.id}
+          customerMessages={customerMessages}
+          tasks={tasks}
+          writable={writable}
+          onOpenCustomer={(id, openChat) => openCustomer(id, openChat)}
+          onChangeStage={handleQuickStageChange}
+          onRequestLost={(customer, lossType) => setLossTarget({ customer, lossType })}
+          onOpenTagMenu={openTagContextMenu}
+          onTogglePin={(id) => void toggleCustomerPin(id)}
+        />
+      ) : regularCustomers.length > 0 ? (
+        <div className="space-y-2.5">
+          {pinnedCustomers.length > 0 && (
+            <h2 className="px-0.5 text-xs font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Други клиенти ({regularCustomers.length})
+            </h2>
+          )}
+          {regularCustomers.map((c, idx) => {
+            const unread = getUnreadCustomerChatCount(customerMessages, c.id, currentUser?.id);
+            const openTaskCount = tasks.filter((t) => t.customerId === c.id && !t.completed).length;
+            const owner = users.find((u) => u.id === c.assignedTo);
+            const lost = isLostStage(c.stage);
+            const completed = c.stage === 'completed';
+            const colorMeta = getCustomerCardColorMeta(c.cardColor);
+            const hasCustomColor = Boolean(c.cardColor && c.cardColor !== 'default');
+            const locationText = [c.city, c.country].filter(Boolean).join(', ');
+
+            const cardToneClass = hasCustomColor
+              ? colorMeta.surfaceClass
+              : lost
+                ? 'border-rose-200/80 bg-white hover:bg-zinc-50 dark:border-rose-900/60 dark:bg-[#181E29] dark:hover:bg-slate-800/60'
+                : completed
+                  ? 'border-emerald-200/80 bg-white hover:bg-zinc-50 dark:border-emerald-900/60 dark:bg-[#181E29] dark:hover:bg-slate-800/60'
+                  : idx % 2 === 0
+                    ? 'border-zinc-200/95 bg-white hover:bg-zinc-50 dark:border-[#273244] dark:bg-[#181E29] dark:hover:bg-slate-800/60'
+                    : 'border-zinc-200/95 bg-[#FAFAFB] hover:bg-zinc-50 dark:border-[#273244] dark:bg-[#1F2735] dark:hover:bg-slate-800/60';
+
+            return (
+              <div
+                key={c.id}
+                onContextMenu={(e) => handleRowContextMenu(e, c.id)}
+                onTouchStart={(e) => handleRowTouchStart(e, c.id)}
+                onTouchMove={handleRowTouchMove}
+                onTouchEnd={cancelLongPress}
+                onTouchCancel={cancelLongPress}
+                style={{
+                  borderInlineStartColor: hasCustomColor
+                    ? colorMeta.stripeColor
+                    : lost
+                      ? '#E11D48'
+                      : undefined,
+                  WebkitTouchCallout: 'none',
+                }}
+                className={`group flex select-none flex-col gap-2 rounded-xl border border-s-4 border-s-zinc-200 px-3 py-2.5 shadow-xs transition dark:border-s-slate-700 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5 ${cardToneClass}`}
+              >
+                {/* Row main info (clickable) */}
+                <button
+                  type="button"
+                  onClick={() => handleRowOpenCustomer(c.id)}
+                  className="flex min-w-0 flex-1 flex-col gap-0.5 text-start focus-visible:outline-2 focus-visible:outline-[#F37321] sm:flex-row sm:items-center sm:gap-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      {hasCustomColor && (
+                        <span
+                          aria-hidden="true"
+                          style={{ backgroundColor: colorMeta.stripeColor }}
+                          className="h-2 w-2 shrink-0 rounded-full"
+                        />
+                      )}
+                      <h2 className="truncate text-sm font-bold text-zinc-900 group-hover:text-[#C2551E] dark:text-white dark:group-hover:text-[#FF8E42]">
+                        {c.companyName}
+                      </h2>
+                      {c.includesInstallation && (
+                        <span
+                          title="С включен монтаж"
+                          className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200"
+                        >
+                          <Wrench className="h-2.5 w-2.5" />
+                          <span className="hidden lg:inline">Монтаж</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {c.contactName && <span className="truncate">{c.contactName}</span>}
+                      {locationText && (
+                        <span className="inline-flex items-center gap-0.5 truncate font-medium text-zinc-600 dark:text-zinc-300 sm:hidden">
+                          <MapPin className="h-2.5 w-2.5 shrink-0 text-[#F37321]" />
+                          {locationText}
+                        </span>
+                      )}
+                      {lost && c.rejectionReason && (
+                        <span className="truncate font-medium text-rose-700 dark:text-rose-300">
+                          · {c.rejectionReason}
+                        </span>
+                      )}
+                    </div>
+
+                    {(c.tags?.length ?? 0) > 0 && (
+                      <div className="mt-1">
+                        <CustomerTagChips
+                          tagIds={c.tags}
+                          catalog={customerTags}
+                          maxVisible={3}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Desktop compact metadata column */}
+                  <div className="hidden w-52 shrink-0 flex-col gap-0.5 text-[11px] text-zinc-600 md:flex dark:text-zinc-400">
+                    {locationText && (
+                      <span className="inline-flex items-center gap-1 truncate font-medium text-zinc-700 dark:text-zinc-300">
+                        <MapPin className="h-3 w-3 shrink-0 text-[#F37321]" />
+                        {locationText}
+                      </span>
+                    )}
+                    <span className="truncate text-[11px] text-zinc-500">
+                      {PRODUCT_GROUP_LABELS[c.productGroup].split('(')[0].trim()}
+                      {owner ? ` · ${owner.fullName.split(' ')[0]}` : ''}
+                    </span>
+                  </div>
+                </button>
+
+                {/* Status Label (Tag) + Compact Quick Actions */}
+                <div
+                  data-no-longpress="true"
+                  className="flex items-center justify-between gap-2 border-t border-zinc-200/75 pt-2 sm:shrink-0 sm:justify-end sm:border-t-0 sm:pt-0 dark:border-zinc-700/60"
+                >
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="sm:hidden">
+                      <QuickStageMenu
+                        customer={c}
+                        writable={writable}
+                        labelVariant="short"
+                        onSelectStage={(stage) => handleQuickStageChange(c.id, stage)}
+                        onSelectLost={(lossType) => setLossTarget({ customer: c, lossType })}
+                      />
+                    </span>
+                    <span className="hidden sm:inline-flex">
+                      <QuickStageMenu
+                        customer={c}
+                        writable={writable}
+                        labelVariant="full"
+                        onSelectStage={(stage) => handleQuickStageChange(c.id, stage)}
+                        onSelectLost={(lossType) => setLossTarget({ customer: c, lossType })}
+                      />
+                    </span>
+
+                    {openTaskCount > 0 && (
+                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-950/70 dark:text-amber-200">
+                        {openTaskCount} задачи
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {Boolean(c.phone.trim()) && (
+                      <a
+                        href={buildWhatsAppUrl(c.phone)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Пишете на ${c.companyName} в WhatsApp`}
+                        title="WhatsApp"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-700 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:border-emerald-800/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+
+                    <div ref={rowMenuId === c.id ? rowMenuRef : undefined} className="relative">
+                      <button
+                        type="button"
+                        aria-expanded={rowMenuId === c.id}
+                        aria-haspopup="menu"
+                        aria-label={
+                          unread > 0
+                            ? `${c.companyName} други действия (${unread} непрочетени съобщения)`
+                            : `${c.companyName} други действия`
+                        }
+                        title="Други действия"
+                        onClick={() => setRowMenuId((prev) => (prev === c.id ? null : c.id))}
+                        className={`relative inline-flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                          rowMenuId === c.id
+                            ? 'border-[#F37321] bg-amber-50 text-[#D97706] dark:bg-amber-950/60 dark:text-[#F37321]'
+                            : 'border-zinc-200 bg-white text-zinc-600 hover:border-[#F37321] hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-white'
+                        }`}
+                      >
+                        <MoreHorizontal className="h-4 w-4" />
+                        {unread > 0 && (
+                          <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F37321] px-1 text-[9px] font-extrabold text-[#111827]">
+                            {unread > 9 ? '9+' : unread}
+                          </span>
+                        )}
+                      </button>
+
+                      {rowMenuId === c.id && (
+                        <div
+                          role="menu"
+                          aria-label={`Меню с действия за ${c.companyName}`}
+                          className="absolute end-0 top-full z-40 mt-1.5 w-52 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-[#181E29]"
+                        >
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setRowMenuId(null);
+                              openCustomer(c.id, true);
+                            }}
+                            className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <MessageSquare className="h-3.5 w-3.5 text-[#F37321]" />
+                              Екипен чат
+                            </span>
+                            {unread > 0 && (
+                              <span className="rounded-full bg-[#F37321] px-1.5 py-0.5 text-[10px] font-extrabold text-[#111827]">
+                                {unread}
+                              </span>
+                            )}
+                          </button>
+
+                          {writable && (
+                            <>
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setRowMenuId(null);
+                                  void toggleCustomerPin(c.id);
+                                }}
+                                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-start text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                              >
+                                <Pin
+                                  className={`h-3.5 w-3.5 text-[#F37321] ${c.pinned ? 'fill-current' : ''}`}
+                                />
+                                <span>{c.pinned ? 'Откачи отгоре' : 'Закачи отгоре'}</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={(e) => {
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  setRowMenuId(null);
+                                  openTagContextMenu(c.id, { x: rect.left, y: rect.bottom + 4 });
+                                }}
+                                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-start text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                              >
+                                <Palette className="h-3.5 w-3.5 text-[#F37321]" />
+                                <span>Етикети и цвят на картата</span>
+                              </button>
+                            </>
+                          )}
+
+                          <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setRowMenuId(null);
+                              openCustomer(c.id);
+                            }}
+                            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-start text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                          >
+                            <UserRound className="h-3.5 w-3.5" />
+                            <span>Отвори профила</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {tagMenuTarget && tagMenuCustomer && (
+        <CustomerTagContextMenu
+          customerName={tagMenuCustomer.companyName}
+          anchor={tagMenuTarget.anchor}
+          selectedTagIds={tagMenuCustomer.tags}
+          catalog={customerTags}
+          cardColor={tagMenuCustomer.cardColor}
+          pinned={Boolean(tagMenuCustomer.pinned)}
+          onChangeTags={(next) => void updateCustomerTags(tagMenuCustomer.id, next)}
+          onChangeCardColor={(color) => void updateCustomerCardColor(tagMenuCustomer.id, color)}
+          onTogglePin={() => void toggleCustomerPin(tagMenuCustomer.id)}
+          onCreateTag={createCustomerTag}
+          onDeleteTag={deleteCustomerTag}
+          onClose={() => setTagMenuTarget(null)}
+        />
+      )}
+
+      {lossTarget && (
+        <LossReasonModal
+          open
+          companyName={lossTarget.customer.companyName}
+          currentStage={lossTarget.customer.stage}
+          initialLossType={lossTarget.lossType}
+          initialReason={lossTarget.customer.rejectionReason}
+          onClose={() => setLossTarget(null)}
+          onConfirm={handleLossConfirm}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --brand-orange: #F37321;
+  --brand-orange-hover: #C2551E;
+  --brand-orange-text: #C2551E;
+  --brand-accent-gold: #FFD400;
+  --brand-charcoal: #111827;
+  --brand-surface: #FFFFFF;
+  --brand-canvas: #F4F5F7;
+  --brand-border: #E5E7EB;
+}
+
+.dark {
+  --brand-surface: #181E29;
+  --brand-canvas: #111827;
+  --brand-border: #273244;
+  --brand-orange-text: #FF8E42;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  background-color: var(--brand-canvas);
+  color: #111827;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--brand-canvas);
+  color: #111827;
+}
+
+#root {
+  overflow-x: clip;
+}
+
+.dark body {
+  background-color: var(--brand-canvas);
+  color: #F4F5F7;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.kcrm-orange-btn {
+  background-color: var(--brand-orange);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.kcrm-orange-btn:hover {
+  background-color: var(--brand-orange-hover);
+}
+
+.kcrm-orange-text {
+  color: var(--brand-orange-text);
+}
+
+.kcrm-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.kcrm-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.kcrm-thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(161, 161, 170, 0.45) transparent;
+}
+
+.kcrm-thin-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.kcrm-thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.kcrm-thin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(161, 161, 170, 0.45);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
