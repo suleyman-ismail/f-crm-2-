@@ -12,7 +12,7 @@ import type {
   UserRole,
 } from '@/types/crm';
 
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 export const GENERAL_CHAT_ID = '__team_general__';
 
 export const PRICING_UNITS: Array<{ value: PricingUnit; label: string }> = [
@@ -256,6 +256,17 @@ export const LOGISTICS_OWNER_META: Record<
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '1.2.0',
+    releasedAt: '2026-12-24',
+    title: 'F CRM v1.2.0 — Статус „Пасивен“ и напомняния за проследяване',
+    highlights: [
+      'Нов статус „Пасивен“ за потенциални клиенти в изчакване (отделно от активните сделки и загубените)',
+      'Отделни раздели Активни / Пасивни / Загубени / Всички в списъка и колона „Пасивни“ в таблото (Kanban)',
+      'Прозорец при преместване в „Пасивен“ с бележка по избор и опционално напомняне за повторно обаждане (създава задача)',
+      'Връщане в активни клиенти с едно натискане от списъка или от картата на клиента',
+    ],
+  },
+  {
     version: '1.1.0',
     releasedAt: '2026-12-23',
     title: 'F CRM v1.1.0 — Странично меню, раздели и обновен интерфейс',
@@ -286,6 +297,7 @@ export interface StageDefinition {
   badgeClass: string;
   dotColor: string;
   optionalInstallation?: boolean;
+  isPassive?: boolean;
   isLost?: boolean;
   legacy?: boolean;
 }
@@ -347,6 +359,14 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
     shortLabel: 'Завършена',
     badgeClass: 'border border-zinc-300 bg-zinc-100 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100',
     dotColor: '#52525B',
+  },
+  {
+    id: 'passive',
+    label: 'Пасивен',
+    shortLabel: 'Пасивен',
+    badgeClass: 'border border-slate-300/90 bg-slate-100 text-slate-800 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200',
+    dotColor: '#64748B',
+    isPassive: true,
   },
   {
     id: 'lost_customer',

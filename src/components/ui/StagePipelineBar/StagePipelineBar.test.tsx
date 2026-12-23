@@ -150,4 +150,45 @@ describe('StagePipelineBar', () => {
     fireEvent.click(screen.getByRole('button', { name: /\+ Проследяване след 3 дни/i }));
     expect(onAddFollowUpTask).toHaveBeenCalledTimes(1);
   });
+
+  it('opens passive modal from active bar and renders passive banner with reactivate button', () => {
+    const onOpenPassiveModal = vi.fn();
+    const onSelectStage = vi.fn();
+    const { rerender } = render(
+      <StagePipelineBar
+        customer={sampleCustomer({ stage: 'quote_preparing' })}
+        writable
+        showFollowUpPrompt={false}
+        onSelectStage={onSelectStage}
+        onOpenPassiveModal={onOpenPassiveModal}
+        onOpenLossModal={vi.fn()}
+        onToggleInstallation={vi.fn()}
+        onAddFollowUpTask={vi.fn()}
+        onDismissFollowUpPrompt={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Пасивен$/i }));
+    expect(onOpenPassiveModal).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <StagePipelineBar
+        customer={sampleCustomer({ stage: 'passive', rejectionReason: 'Изчаква парцел' })}
+        writable
+        showFollowUpPrompt={false}
+        onSelectStage={onSelectStage}
+        onOpenPassiveModal={onOpenPassiveModal}
+        onOpenLossModal={vi.fn()}
+        onToggleInstallation={vi.fn()}
+        onAddFollowUpTask={vi.fn()}
+        onDismissFollowUpPrompt={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/Бележка: Изчаква парцел/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Редактирай \/ Напомняне/i }));
+    expect(onOpenPassiveModal).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: /Върни в активни/i }));
+    expect(onSelectStage).toHaveBeenCalledWith('new_lead');
+  });
 });

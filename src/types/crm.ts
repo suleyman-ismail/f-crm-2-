@@ -9,6 +9,7 @@ export type CustomerStage =
   | 'delivered'
   | 'in_installation'
   | 'completed'
+  | 'passive'
   | 'lost_customer'
   | 'lost_quote'
   | 'rejected';

@@ -125,4 +125,21 @@ describe('QuickStageMenu', () => {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: origInnerWidth });
     }
   });
+
+  it('triggers onSelectPassive when choosing Пасивен (в изчакване)...', () => {
+    const onSelectPassive = vi.fn();
+    render(
+      <QuickStageMenu
+        customer={sampleCustomer}
+        writable
+        onSelectStage={vi.fn()}
+        onSelectPassive={onSelectPassive}
+        onSelectLost={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Смени етапа на Balkan Steel Ltd/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Пасивен \(в изчакване\)/i }));
+    expect(onSelectPassive).toHaveBeenCalledTimes(1);
+  });
 });

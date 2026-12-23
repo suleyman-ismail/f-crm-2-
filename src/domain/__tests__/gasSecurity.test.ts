@@ -865,7 +865,7 @@ describe('gas/Code.gs Security, RBAC, Timezone & Push Verification', () => {
     const pingRes = callDoPost(ctx, { action: 'ping' });
     expect(pingRes.ok).toBe(true);
     expect((pingRes.data as { pong: boolean; version: string }).pong).toBe(true);
-    expect((pingRes.data as { version: string }).version).toBe('1.1.0');
+    expect((pingRes.data as { version: string }).version).toBe('1.2.0');
 
     // Warmup trigger handler works cleanly and populates fcrm_* cache/property keys
     const warmup = (ctx.warmupFCRM as () => { ok: boolean; rev: number })();
@@ -2136,5 +2136,49 @@ describe('gas/Code.gs Security, RBAC, Timezone & Push Verification', () => {
     const broadcastRows = sheets.get('notifications')!.rows.slice(1 + beforeGhostCount);
     expect(broadcastRows.map((r: unknown[]) => r[recipIdx]).sort()).toEqual([busraId, ethemId].sort());
     expect(String(broadcastRows[0][titleIdx])).toBe('Genel Ekip Sohbeti');
+  });
+
+  it('accepts passive stage with note in updateCustomerStage and logs Bulgarian label', () => {
+    const { ctx, sheets } = createGasHarness();
+    const setupFCRM = ctx.setupFCRM as (u: string, p: string, f: string, e: string) => void;
+    setupFCRM('admin', 'AdminPass!23', 'Flexi Home Admin', 'export@flexi-home.eu');
+
+    const token = (
+      callDoPost(ctx, {
+        action: 'login',
+        payload: { username: 'admin', password: 'AdminPass!23' },
+      }).data as { token: string }
+    ).token;
+
+    const created = callDoPost(ctx, {
+      action: 'createCustomer',
+      token,
+      payload: {
+        companyName: 'Sofia Passive OOD',
+        contactName: 'Ivan',
+        phone: '+359888123456',
+        country: 'България',
+        city: 'София',
+        productGroup: 'prefab_materials',
+        stage: 'new_lead',
+      },
+    });
+    const customerId = (created.data as { id: string }).id;
+
+    const updated = callDoPost(ctx, {
+      action: 'updateCustomerStage',
+      token,
+      payload: {
+        id: customerId,
+        stage: 'passive',
+        rejectionReason: 'Изчаква парцел',
+      },
+    });
+    expect(updated.ok).toBe(true);
+    expect((updated.data as { stage: string; rejectionReason: string }).stage).toBe('passive');
+    expect((updated.data as { rejectionReason: string }).rejectionReason).toBe('Изчаква парцел');
+
+    const actRows = sheets.get('activity_logs')!.rows;
+    expect(actRows.some((r: unknown[]) => String(r[4]).includes('Пасивен'))).toBe(true);
   });
 });

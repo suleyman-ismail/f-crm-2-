@@ -32,6 +32,18 @@ export const LOSS_REASON_PRESETS: Record<LostCustomerStage, string[]> = {
   ],
 };
 
+export const PASSIVE_REASON_PRESETS: string[] = [
+  'Изчаква парцел / имот',
+  'Изчаква финансиране / кредит',
+  'Планира за следващия сезон',
+  'Само проучва цени',
+  'Без отговор засега',
+];
+
+export function isPassiveStage(stage: CustomerStage): boolean {
+  return stage === 'passive';
+}
+
 export function isLostStage(stage: CustomerStage): boolean {
   return LOST_STAGE_IDS.includes(stage);
 }
@@ -41,12 +53,12 @@ export function isWonStage(stage: CustomerStage): boolean {
 }
 
 export function isActivePipelineStage(stage: CustomerStage): boolean {
-  return !isLostStage(stage) && stage !== 'completed';
+  return !isLostStage(stage) && !isPassiveStage(stage) && stage !== 'completed';
 }
 
 export function getActivePipelineStages(includesInstallation: boolean): StageDefinition[] {
   return STAGE_DEFINITIONS.filter(
-    (s) => !s.isLost && (!s.optionalInstallation || includesInstallation),
+    (s) => !s.isLost && !s.isPassive && (!s.optionalInstallation || includesInstallation),
   );
 }
 
@@ -55,7 +67,7 @@ export function getLostStageDefinitions(): StageDefinition[] {
 }
 
 export function getStageStepIndex(stage: CustomerStage, includesInstallation: boolean): number {
-  if (isLostStage(stage)) return -1;
+  if (isLostStage(stage) || isPassiveStage(stage)) return -1;
   const active = getActivePipelineStages(includesInstallation);
   return active.findIndex((s) => s.id === stage);
 }
@@ -79,6 +91,10 @@ export function getDefaultLossTypeForStage(stage: CustomerStage): LostCustomerSt
 
 export function getReopenStageForLost(stage: CustomerStage): CustomerStage {
   return stage === 'lost_quote' ? 'quote_preparing' : 'new_lead';
+}
+
+export function getReopenStageForPassive(): CustomerStage {
+  return 'new_lead';
 }
 
 export function buildFollowUpDueDate(baseDate: Date = new Date(), daysAhead = 3): string {

@@ -9,6 +9,7 @@ import {
   Palette,
   Pin,
   Plus,
+  RotateCcw,
   Search,
   UserRound,
   Wrench,
@@ -18,6 +19,7 @@ import {
   CustomerTagContextMenu,
 } from '@/components/ui/CustomerTagPicker/CustomerTagPicker';
 import { LossReasonModal } from '@/components/ui/LossReasonModal/LossReasonModal';
+import { PassiveCustomerModal } from '@/components/ui/PassiveCustomerModal/PassiveCustomerModal';
 import { PinnedCustomerSquareGrid } from '@/components/ui/PinnedCustomerSquareGrid/PinnedCustomerSquareGrid';
 import { QuickStageMenu } from '@/components/ui/QuickStageMenu/QuickStageMenu';
 import {
@@ -25,7 +27,7 @@ import {
   STAGE_DEFINITIONS,
   getCustomerCardColorMeta,
 } from '@/domain/constants';
-import { isLostStage } from '@/domain/stages';
+import { getReopenStageForPassive, isLostStage, isPassiveStage } from '@/domain/stages';
 import { buildWhatsAppUrl } from '@/domain/pricing';
 import { canWrite, getUnreadCustomerChatCount } from '@/domain/permissions';
 import { useCrmStore } from '@/store/useCrmStore';
@@ -33,6 +35,7 @@ import type { Customer, CustomerStage, LostCustomerStage } from '@/types/crm';
 import { CustomersBoardView } from './CustomersBoardView';
 
 type CustomersViewMode = 'list' | 'board';
+type StatusTab = 'active' | 'passive' | 'lost' | 'all';
 type StageFilterValue = CustomerStage | 'all' | 'active_all' | 'lost_all';
 
 function readInitialViewMode(): CustomersViewMode {
@@ -57,14 +60,17 @@ export function CustomersListView() {
   const toggleCustomerPin = useCrmStore((s) => s.toggleCustomerPin);
   const createCustomerTag = useCrmStore((s) => s.createCustomerTag);
   const deleteCustomerTag = useCrmStore((s) => s.deleteCustomerTag);
+  const saveTask = useCrmStore((s) => s.saveTask);
   const setNewCustomerModalOpen = useCrmStore((s) => s.setNewCustomerModalOpen);
 
   const [viewMode, setViewMode] = useState<CustomersViewMode>(readInitialViewMode);
+  const [statusTab, setStatusTab] = useState<StatusTab>('active');
   const [query, setQuery] = useState('');
   const [stageFilter, setStageFilter] = useState<StageFilterValue>('all');
   const [countryFilter, setCountryFilter] = useState<string>('all');
   const [tagFilter, setTagFilter] = useState<string>('all');
   const [onlyInstallation, setOnlyInstallation] = useState(false);
+  const [passiveTarget, setPassiveTarget] = useState<Customer | null>(null);
   const [lossTarget, setLossTarget] = useState<{
     customer: Customer;
     lossType?: LostCustomerStage;
@@ -185,6 +191,40 @@ export function CustomersListView() {
     await updateCustomerStage(lossTarget.customer.id, lossType, reason);
   };
 
+  const handlePassiveConfirm = async (note: string, reminderDueAt: string | null) => {
+    if (!writable || !passiveTarget) return;
+    const target = passiveTarget;
+    await updateCustomerStage(target.id, 'passive', note);
+    if (reminderDueAt) {
+      const assignee = target.assignedTo || currentUser?.id || '';
+      await saveTask({
+        customerId: target.id,
+        title: `Повторно проследяване (пасивен) — ${target.companyName}`,
+        notes: note || 'Запланувано повторно свързване с пасивен потенциален клиент.',
+        dueAt: reminderDueAt,
+        assignedTo: assignee,
+        notifyUsers: assignee ? [assignee] : [],
+      });
+    }
+  };
+
+  const statusCounts = useMemo(() => {
+    let active = 0;
+    let passive = 0;
+    let lost = 0;
+    for (const c of customers) {
+      if (isLostStage(c.stage)) lost += 1;
+      else if (isPassiveStage(c.stage)) passive += 1;
+      else active += 1;
+    }
+    return { active, passive, lost, all: customers.length };
+  }, [customers]);
+
+  const handleSelectStatusTab = (next: StatusTab) => {
+    setStatusTab(next);
+    setStageFilter('all');
+  };
+
   const countries = useMemo(() => {
     const set = new Set(customers.map((c) => c.country).filter(Boolean));
     return [...set].sort((a, b) => a.localeCompare(b, 'bg'));
@@ -192,10 +232,14 @@ export function CustomersListView() {
 
   const filterStageOptions = useMemo(
     () =>
-      STAGE_DEFINITIONS.filter(
-        (st) => !st.legacy || customers.some((c) => c.stage === 'rejected'),
-      ),
-    [customers],
+      STAGE_DEFINITIONS.filter((st) => {
+        if (st.legacy && !customers.some((c) => c.stage === 'rejected')) return false;
+        if (statusTab === 'active') return !st.isLost && !st.isPassive;
+        if (statusTab === 'lost') return Boolean(st.isLost);
+        if (statusTab === 'passive') return Boolean(st.isPassive);
+        return true;
+      }),
+    [customers, statusTab],
   );
 
   const effectiveTagFilter = useMemo(
@@ -206,7 +250,18 @@ export function CustomersListView() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return customers.filter((c) => {
-      if (stageFilter === 'active_all' && (isLostStage(c.stage) || c.stage === 'completed')) {
+      if (viewMode === 'list') {
+        if (statusTab === 'active' && (isLostStage(c.stage) || isPassiveStage(c.stage))) {
+          return false;
+        }
+        if (statusTab === 'passive' && !isPassiveStage(c.stage)) {
+          return false;
+        }
+        if (statusTab === 'lost' && !isLostStage(c.stage)) {
+          return false;
+        }
+      }
+      if (stageFilter === 'active_all' && (isLostStage(c.stage) || isPassiveStage(c.stage) || c.stage === 'completed')) {
         return false;
       }
       if (stageFilter === 'lost_all' && !isLostStage(c.stage)) {
@@ -241,7 +296,7 @@ export function CustomersListView() {
         .toLowerCase()
         .includes(q);
     });
-  }, [customers, customerTags, query, stageFilter, countryFilter, effectiveTagFilter, onlyInstallation]);
+  }, [customers, customerTags, query, viewMode, statusTab, stageFilter, countryFilter, effectiveTagFilter, onlyInstallation]);
 
   const pinnedCustomers = useMemo(
     () =>
@@ -320,6 +375,55 @@ export function CustomersListView() {
         </div>
       </div>
 
+      {/* Segmented Status Tabs (List mode) */}
+      {viewMode === 'list' && (
+        <div
+          role="tablist"
+          aria-label="Категория клиенти"
+          className="kcrm-no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5"
+        >
+          {(
+            [
+              { id: 'active', label: 'Активни', count: statusCounts.active },
+              { id: 'passive', label: 'Пасивни', count: statusCounts.passive },
+              { id: 'lost', label: 'Загубени', count: statusCounts.lost },
+              { id: 'all', label: 'Всички', count: statusCounts.all },
+            ] as Array<{ id: StatusTab; label: string; count: number }>
+          ).map((t) => {
+            const active = statusTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSelectStatusTab(t.id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                  active
+                    ? t.id === 'passive'
+                      ? 'border-slate-700 bg-slate-700 text-white dark:border-slate-200 dark:bg-slate-200 dark:text-slate-900'
+                      : t.id === 'lost'
+                        ? 'border-rose-600 bg-rose-600 text-white'
+                        : 'border-[#111827] bg-[#111827] text-[#F37321] dark:border-[#F37321] dark:bg-[#F37321] dark:text-[#111827]'
+                    : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                }`}
+              >
+                <span>{t.label}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
+                    active
+                      ? 'bg-white/20 text-current dark:bg-black/15'
+                      : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200'
+                  }`}
+                >
+                  {t.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Search & Filters */}
       <div className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-3 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
         <div className="relative">
@@ -328,28 +432,30 @@ export function CustomersListView() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Търси фирма, лице за контакт, телефон, държава, град или причина за загуба..."
+            placeholder="Търси фирма, лице за контакт, телефон, държава, град или бележка..."
             aria-label="Търси клиент"
             className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 ps-9 pe-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#F37321] focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Филтрирай по етап"
-            value={stageFilter}
-            onChange={(e) => setStageFilter(e.target.value as StageFilterValue)}
-            className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
-          >
-            <option value="all">Всички етапи</option>
-            <option value="active_all">Всички активни процеси</option>
-            <option value="lost_all">Всички загубени</option>
-            {filterStageOptions.map((st) => (
-              <option key={st.id} value={st.id}>
-                {st.label}
-              </option>
-            ))}
-          </select>
+          {!(viewMode === 'list' && statusTab === 'passive') && (
+            <select
+              aria-label="Филтрирай по етап"
+              value={stageFilter}
+              onChange={(e) => setStageFilter(e.target.value as StageFilterValue)}
+              className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+            >
+              <option value="all">Всички етапи</option>
+              {statusTab === 'all' && <option value="active_all">Всички активни процеси</option>}
+              {statusTab === 'all' && <option value="lost_all">Всички загубени</option>}
+              {filterStageOptions.map((st) => (
+                <option key={st.id} value={st.id}>
+                  {st.label}
+                </option>
+              ))}
+            </select>
+          )}
 
           <select
             aria-label="Филтрирай по държава"
@@ -408,6 +514,7 @@ export function CustomersListView() {
           onTogglePin={(id) => void toggleCustomerPin(id)}
           onOpenCardMenu={openTagContextMenu}
           onChangeStage={handleQuickStageChange}
+          onRequestPassive={(customer) => setPassiveTarget(customer)}
           onRequestLost={(customer, lossType) => setLossTarget({ customer, lossType })}
         />
       )}
@@ -421,6 +528,15 @@ export function CustomersListView() {
           <p className="mt-1 text-xs text-zinc-500">
             От бутона <strong>+</strong> отдолу можете да добавите нов клиент или да импортирате списък от Excel.
           </p>
+          {viewMode === 'list' && customers.length > 0 && statusTab !== 'all' && (
+            <button
+              type="button"
+              onClick={() => handleSelectStatusTab('all')}
+              className="mt-3 rounded-xl border border-zinc-300 bg-zinc-50 px-3.5 py-1.5 text-xs font-bold text-zinc-800 hover:border-[#F37321] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+            >
+              Покажи всички клиенти ({customers.length})
+            </button>
+          )}
         </div>
       ) : viewMode === 'board' ? (
         <CustomersBoardView
@@ -433,6 +549,7 @@ export function CustomersListView() {
           writable={writable}
           onOpenCustomer={(id, openChat) => openCustomer(id, openChat)}
           onChangeStage={handleQuickStageChange}
+          onRequestPassive={(customer) => setPassiveTarget(customer)}
           onRequestLost={(customer, lossType) => setLossTarget({ customer, lossType })}
           onOpenTagMenu={openTagContextMenu}
           onTogglePin={(id) => void toggleCustomerPin(id)}
@@ -449,6 +566,7 @@ export function CustomersListView() {
             const openTaskCount = tasks.filter((t) => t.customerId === c.id && !t.completed).length;
             const owner = users.find((u) => u.id === c.assignedTo);
             const lost = isLostStage(c.stage);
+            const passive = isPassiveStage(c.stage);
             const completed = c.stage === 'completed';
             const colorMeta = getCustomerCardColorMeta(c.cardColor);
             const hasCustomColor = Boolean(c.cardColor && c.cardColor !== 'default');
@@ -458,11 +576,13 @@ export function CustomersListView() {
               ? colorMeta.surfaceClass
               : lost
                 ? 'border-rose-200/80 bg-white hover:bg-zinc-50 dark:border-rose-900/60 dark:bg-[#181E29] dark:hover:bg-slate-800/60'
-                : completed
-                  ? 'border-emerald-200/80 bg-white hover:bg-zinc-50 dark:border-emerald-900/60 dark:bg-[#181E29] dark:hover:bg-slate-800/60'
-                  : idx % 2 === 0
-                    ? 'border-zinc-200/95 bg-white hover:bg-zinc-50 dark:border-[#273244] dark:bg-[#181E29] dark:hover:bg-slate-800/60'
-                    : 'border-zinc-200/95 bg-[#FAFAFB] hover:bg-zinc-50 dark:border-[#273244] dark:bg-[#1F2735] dark:hover:bg-slate-800/60';
+                : passive
+                  ? 'border-slate-300/80 bg-slate-50/70 hover:bg-slate-100/70 dark:border-slate-700/80 dark:bg-[#181E29] dark:hover:bg-slate-800/70'
+                  : completed
+                    ? 'border-emerald-200/80 bg-white hover:bg-zinc-50 dark:border-emerald-900/60 dark:bg-[#181E29] dark:hover:bg-slate-800/60'
+                    : idx % 2 === 0
+                      ? 'border-zinc-200/95 bg-white hover:bg-zinc-50 dark:border-[#273244] dark:bg-[#181E29] dark:hover:bg-slate-800/60'
+                      : 'border-zinc-200/95 bg-[#FAFAFB] hover:bg-zinc-50 dark:border-[#273244] dark:bg-[#1F2735] dark:hover:bg-slate-800/60';
 
             return (
               <div
@@ -477,7 +597,9 @@ export function CustomersListView() {
                     ? colorMeta.stripeColor
                     : lost
                       ? '#E11D48'
-                      : undefined,
+                      : passive
+                        ? '#64748B'
+                        : undefined,
                   WebkitTouchCallout: 'none',
                 }}
                 className={`group flex select-none flex-col gap-2 rounded-xl border border-s-4 border-s-zinc-200 px-3 py-2.5 shadow-xs transition dark:border-s-slate-700 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5 ${cardToneClass}`}
@@ -524,6 +646,11 @@ export function CustomersListView() {
                           · {c.rejectionReason}
                         </span>
                       )}
+                      {passive && c.rejectionReason && (
+                        <span className="truncate font-medium text-slate-600 dark:text-slate-300">
+                          · {c.rejectionReason}
+                        </span>
+                      )}
                     </div>
 
                     {(c.tags?.length ?? 0) > 0 && (
@@ -564,6 +691,7 @@ export function CustomersListView() {
                         writable={writable}
                         labelVariant="short"
                         onSelectStage={(stage) => handleQuickStageChange(c.id, stage)}
+                        onSelectPassive={() => setPassiveTarget(c)}
                         onSelectLost={(lossType) => setLossTarget({ customer: c, lossType })}
                       />
                     </span>
@@ -573,9 +701,21 @@ export function CustomersListView() {
                         writable={writable}
                         labelVariant="full"
                         onSelectStage={(stage) => handleQuickStageChange(c.id, stage)}
+                        onSelectPassive={() => setPassiveTarget(c)}
                         onSelectLost={(lossType) => setLossTarget({ customer: c, lossType })}
                       />
                     </span>
+
+                    {writable && passive && (
+                      <button
+                        type="button"
+                        onClick={() => handleQuickStageChange(c.id, getReopenStageForPassive())}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#111827] px-2 py-1 text-[11px] font-bold text-[#F37321] transition hover:bg-zinc-800 dark:bg-[#F37321] dark:text-[#111827]"
+                      >
+                        <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                        <span>Активирай</span>
+                      </button>
+                    )}
 
                     {openTaskCount > 0 && (
                       <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-950/70 dark:text-amber-200">
@@ -722,6 +862,16 @@ export function CustomersListView() {
           onCreateTag={createCustomerTag}
           onDeleteTag={deleteCustomerTag}
           onClose={() => setTagMenuTarget(null)}
+        />
+      )}
+
+      {passiveTarget && (
+        <PassiveCustomerModal
+          open
+          companyName={passiveTarget.companyName}
+          initialReason={passiveTarget.stage === 'passive' ? passiveTarget.rejectionReason : ''}
+          onClose={() => setPassiveTarget(null)}
+          onConfirm={handlePassiveConfirm}
         />
       )}
 

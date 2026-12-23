@@ -28,6 +28,7 @@ import {
   CustomerTagPicker,
 } from '@/components/ui/CustomerTagPicker/CustomerTagPicker';
 import { LossReasonModal } from '@/components/ui/LossReasonModal/LossReasonModal';
+import { PassiveCustomerModal } from '@/components/ui/PassiveCustomerModal/PassiveCustomerModal';
 import { StagePipelineBar } from '@/components/ui/StagePipelineBar/StagePipelineBar';
 import { getCustomerCardColorMeta, PRODUCT_GROUP_LABELS } from '@/domain/constants';
 import { buildFollowUpDueDate } from '@/domain/stages';
@@ -70,6 +71,7 @@ export function CustomerDetailView({ customer, mode = 'page' }: CustomerDetailVi
 
   const [tab, setTab] = useState<CustomerDetailTab>(selectedCustomerTab);
   const [editOpen, setEditOpen] = useState(false);
+  const [passiveModalOpen, setPassiveModalOpen] = useState(false);
   const [lossModalOpen, setLossModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -190,6 +192,23 @@ export function CustomerDetailView({ customer, mode = 'page' }: CustomerDetailVi
     if (!writable) return;
     setShowFollowUpPrompt(false);
     await updateCustomerStage(customer.id, lossType, reason);
+  };
+
+  const handlePassiveConfirm = async (note: string, reminderDueAt: string | null) => {
+    if (!writable) return;
+    setShowFollowUpPrompt(false);
+    await updateCustomerStage(customer.id, 'passive', note);
+    if (reminderDueAt) {
+      const assignee = customer.assignedTo || user?.id || '';
+      await saveTask({
+        customerId: customer.id,
+        title: `Повторно проследяване (пасивен) — ${customer.companyName}`,
+        notes: note || 'Запланувано повторно свързване с пасивен потенциален клиент.',
+        dueAt: reminderDueAt,
+        assignedTo: assignee,
+        notifyUsers: assignee ? [assignee] : [],
+      });
+    }
   };
 
   const handleAddFollowUpTask = async () => {
@@ -443,6 +462,7 @@ export function CustomerDetailView({ customer, mode = 'page' }: CustomerDetailVi
           writable={writable}
           showFollowUpPrompt={showFollowUpPrompt}
           onSelectStage={(stage) => void handleStageSelect(stage)}
+          onOpenPassiveModal={() => setPassiveModalOpen(true)}
           onOpenLossModal={() => setLossModalOpen(true)}
           onToggleInstallation={() => void handleToggleInstallation()}
           onAddFollowUpTask={() => void handleAddFollowUpTask()}
@@ -666,6 +686,14 @@ export function CustomerDetailView({ customer, mode = 'page' }: CustomerDetailVi
       />
 
       {/* Connected email modal disabled in F CRM */}
+
+      <PassiveCustomerModal
+        open={passiveModalOpen}
+        companyName={customer.companyName}
+        initialReason={customer.stage === 'passive' ? customer.rejectionReason : ''}
+        onClose={() => setPassiveModalOpen(false)}
+        onConfirm={handlePassiveConfirm}
+      />
 
       <LossReasonModal
         open={lossModalOpen}

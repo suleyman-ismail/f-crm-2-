@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
-import { Check, ChevronDown, FileX2, Tag, UserX } from 'lucide-react';
+import { Check, ChevronDown, FileX2, PauseCircle, Tag, UserX } from 'lucide-react';
 import { getStageDef } from '@/domain/constants';
 import { getActivePipelineStages } from '@/domain/stages';
 import type { Customer, CustomerStage, LostCustomerStage } from '@/types/crm';
@@ -10,6 +10,7 @@ interface QuickStageMenuProps {
   labelVariant?: 'full' | 'short';
   align?: 'start' | 'end' | 'responsive';
   onSelectStage: (stage: CustomerStage) => void;
+  onSelectPassive?: () => void;
   onSelectLost: (lossType: LostCustomerStage) => void;
 }
 
@@ -19,6 +20,7 @@ export function QuickStageMenu({
   labelVariant = 'short',
   align = 'responsive',
   onSelectStage,
+  onSelectPassive,
   onSelectLost,
 }: QuickStageMenuProps) {
   const [open, setOpen] = useState(false);
@@ -153,6 +155,22 @@ export function QuickStageMenu({
           <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
 
           <div className="space-y-0.5">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                if (onSelectPassive) {
+                  onSelectPassive();
+                } else if (customer.stage !== 'passive') {
+                  onSelectStage('passive');
+                }
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/80"
+            >
+              <PauseCircle className="h-3.5 w-3.5 shrink-0" />
+              <span>Пасивен (в изчакване)...</span>
+            </button>
             <button
               type="button"
               role="menuitem"

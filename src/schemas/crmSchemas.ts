@@ -11,6 +11,7 @@ export const customerStageSchema = z.enum([
   'delivered',
   'in_installation',
   'completed',
+  'passive',
   'lost_customer',
   'lost_quote',
   'rejected',

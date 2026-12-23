@@ -17,7 +17,7 @@
  *  4. Paste the Web App URL in F CRM connection settings (and VAPID Public Key if deploying PWA).
  */
 
-const FCRM_VERSION = '1.1.0';
+const FCRM_VERSION = '1.2.0';
 const GENERAL_CHAT_ID = '__team_general__';
 const ROOT_FOLDER_NAME = 'Flexi Home F CRM';
 const APP_FOLDER_NAME = 'F CRM';
@@ -126,7 +126,7 @@ const VALID_PRODUCT_GROUPS = [
 ];
 const VALID_CUSTOMER_STAGES = [
   'new_lead', 'quote_preparing', 'quote_sent', 'accepted', 'in_production',
-  'delivered', 'in_installation', 'completed', 'lost_customer', 'lost_quote', 'rejected',
+  'delivered', 'in_installation', 'completed', 'passive', 'lost_customer', 'lost_quote', 'rejected',
 ];
 const VALID_CUSTOMER_TAG_COLORS = [
   'orange', 'blue', 'emerald', 'purple', 'rose', 'amber', 'cyan', 'indigo', 'teal', 'slate',
@@ -1741,6 +1741,7 @@ const ALLOWED_CUSTOMER_STAGES = {
   delivered: 'Доставена',
   in_installation: 'В монтаж',
   completed: 'Завършена',
+  passive: 'Пасивен',
   lost_customer: 'Изгубен клиент',
   lost_quote: 'Отказана оферта',
   rejected: 'Kaybedildi (Eski)',

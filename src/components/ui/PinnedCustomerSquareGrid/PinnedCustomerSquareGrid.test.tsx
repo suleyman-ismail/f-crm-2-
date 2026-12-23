@@ -136,4 +136,47 @@ describe('PinnedCustomerSquareGrid & CustomersListView pinned/colored cards', ()
     expect(screen.getByText('Други клиенти (1)')).toBeInTheDocument();
     expect(screen.getByText('Balkan Modular EOOD')).toBeInTheDocument();
   });
+
+  it('separates passive and lost customers out of Активни tab and reactivates passive customers in one click', () => {
+    const passiveCustomer: Customer = {
+      ...REGULAR_CUSTOMER,
+      id: 'cus_passive',
+      companyName: 'Varna Wait EOOD',
+      stage: 'passive',
+      rejectionReason: 'Изчаква парцел',
+      pinned: false,
+    };
+    const lostCustomer: Customer = {
+      ...REGULAR_CUSTOMER,
+      id: 'cus_lost',
+      companyName: 'Burgas Lost EOOD',
+      stage: 'lost_quote',
+      rejectionReason: 'Висока цена',
+      pinned: false,
+    };
+    const updateCustomerStage = vi.fn().mockResolvedValue(undefined);
+    useCrmStore.setState({
+      customers: [PINNED_CUSTOMER, REGULAR_CUSTOMER, passiveCustomer, lostCustomer],
+      updateCustomerStage,
+    });
+
+    render(<CustomersListView />);
+
+    // Default Активни tab hides passive and lost customers
+    expect(screen.getByRole('tab', { name: /Активни.*2/i })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByText('Varna Wait EOOD')).not.toBeInTheDocument();
+    expect(screen.queryByText('Burgas Lost EOOD')).not.toBeInTheDocument();
+
+    // Switch to Пасивни tab
+    fireEvent.click(screen.getByRole('tab', { name: /Пасивни.*1/i }));
+    expect(screen.getByText('Varna Wait EOOD')).toBeInTheDocument();
+    expect(screen.getByText(/Изчаква парцел/i)).toBeInTheDocument();
+    expect(screen.queryByText('Balkan Modular EOOD')).not.toBeInTheDocument();
+
+    // One-click reactivate
+    fireEvent.click(screen.getByRole('button', { name: 'Активирай' }));
+    expect(updateCustomerStage).toHaveBeenCalledWith('cus_passive', 'new_lead', '', {
+      suggestFollowUpToast: true,
+    });
+  });
 });

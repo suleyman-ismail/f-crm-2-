@@ -6,8 +6,11 @@ import {
   getDefaultLossTypeForStage,
   getNextActiveStage,
   getReopenStageForLost,
+  getReopenStageForPassive,
   getStageStepIndex,
+  isActivePipelineStage,
   isLostStage,
+  isPassiveStage,
   isWonStage,
 } from '@/domain/stages';
 import type { Customer } from '@/types/crm';
@@ -54,6 +57,18 @@ describe('stages domain helpers', () => {
     expect(withInstall).not.toContain('lost_customer');
     expect(withInstall).not.toContain('lost_quote');
     expect(withInstall).not.toContain('rejected');
+    expect(withInstall).not.toContain('passive');
+  });
+
+  it('classifies passive stage outside active pipeline and reopens to new_lead', () => {
+    expect(isPassiveStage('passive')).toBe(true);
+    expect(isPassiveStage('new_lead')).toBe(false);
+    expect(isLostStage('passive')).toBe(false);
+    expect(isActivePipelineStage('passive')).toBe(false);
+    expect(isActivePipelineStage('quote_sent')).toBe(true);
+    expect(getStageStepIndex('passive', true)).toBe(-1);
+    expect(getNextActiveStage('passive', false)).toBeNull();
+    expect(getReopenStageForPassive()).toBe('new_lead');
   });
 
   it('computes next active stage accurately and returns null on completed or lost stages', () => {

@@ -18,7 +18,7 @@ import {
 } from '@/domain/constants';
 import { formatMoney } from '@/domain/pricing';
 import { canWrite } from '@/domain/permissions';
-import { isLostStage } from '@/domain/stages';
+import { isLostStage, isPassiveStage } from '@/domain/stages';
 import { customerProjectInputSchema } from '@/schemas/crmSchemas';
 import { useCrmStore } from '@/store/useCrmStore';
 import type { Customer, CustomerProject, CustomerStage, ProductGroup } from '@/types/crm';
@@ -55,11 +55,11 @@ export function CustomerProjectsPanel({ customer }: CustomerProjectsPanelProps) 
   );
 
   const activeProjects = useMemo(
-    () => projects.filter((p) => p.stage !== 'completed' && !isLostStage(p.stage)),
+    () => projects.filter((p) => p.stage !== 'completed' && !isLostStage(p.stage) && !isPassiveStage(p.stage)),
     [projects],
   );
   const pastProjects = useMemo(
-    () => projects.filter((p) => p.stage === 'completed' || isLostStage(p.stage)),
+    () => projects.filter((p) => p.stage === 'completed' || isLostStage(p.stage) || isPassiveStage(p.stage)),
     [projects],
   );
   const totalProjectValueEur = useMemo(

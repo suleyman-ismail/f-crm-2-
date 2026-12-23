@@ -4,6 +4,7 @@ import {
   Check,
   ChevronDown,
   Edit3,
+  PauseCircle,
   RotateCcw,
   Wrench,
   X,
@@ -13,8 +14,10 @@ import { getStageDef } from '@/domain/constants';
 import {
   getActivePipelineStages,
   getReopenStageForLost,
+  getReopenStageForPassive,
   getStageStepIndex,
   isLostStage,
+  isPassiveStage,
 } from '@/domain/stages';
 import type { Customer, CustomerStage } from '@/types/crm';
 
@@ -23,6 +26,7 @@ interface StagePipelineBarProps {
   writable: boolean;
   showFollowUpPrompt: boolean;
   onSelectStage: (stage: CustomerStage) => void;
+  onOpenPassiveModal?: () => void;
   onOpenLossModal: () => void;
   onToggleInstallation: () => void;
   onAddFollowUpTask: () => void;
@@ -34,6 +38,7 @@ export function StagePipelineBar({
   writable,
   showFollowUpPrompt,
   onSelectStage,
+  onOpenPassiveModal,
   onOpenLossModal,
   onToggleInstallation,
   onAddFollowUpTask,
@@ -41,6 +46,7 @@ export function StagePipelineBar({
 }: StagePipelineBarProps) {
   const activeStages = getActivePipelineStages(customer.includesInstallation);
   const lost = isLostStage(customer.stage);
+  const passive = isPassiveStage(customer.stage);
   const currentIndex = getStageStepIndex(customer.stage, customer.includesInstallation);
   const currentDef = getStageDef(customer.stage);
 
@@ -89,14 +95,16 @@ export function StagePipelineBar({
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-[#F37321] ${
                   lost
                     ? 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
-                    : 'border-[#F37321]/70 bg-[#111827] text-[#F37321] hover:bg-zinc-800 dark:bg-[#F37321] dark:text-[#111827] dark:hover:bg-[#e5850c]'
+                    : passive
+                      ? 'border-slate-300 bg-slate-100 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100'
+                      : 'border-[#F37321]/70 bg-[#111827] text-[#F37321] hover:bg-zinc-800 dark:bg-[#F37321] dark:text-[#111827] dark:hover:bg-[#e5850c]'
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className="h-2 w-2 shrink-0 rounded-full"
                   style={{
-                    backgroundColor: lost ? '#e11d48' : 'currentColor',
+                    backgroundColor: lost ? '#e11d48' : passive ? '#64748B' : 'currentColor',
                   }}
                 />
                 <span>{currentDef.label}</span>
@@ -115,8 +123,8 @@ export function StagePipelineBar({
                   className="absolute left-0 top-full z-30 mt-1.5 w-60 rounded-xl border border-zinc-200 bg-white p-1 shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
                 >
                   {activeStages.map((st, idx) => {
-                    const isCurrent = !lost && customer.stage === st.id;
-                    const isPast = !lost && currentIndex > idx;
+                    const isCurrent = !lost && !passive && customer.stage === st.id;
+                    const isPast = !lost && !passive && currentIndex > idx;
                     return (
                       <button
                         key={st.id}
@@ -170,8 +178,8 @@ export function StagePipelineBar({
           <nav aria-label="Индикатори за напредък на процеса с клиента">
             <ol className="flex items-center gap-1">
               {activeStages.map((st, idx) => {
-                const isCurrent = !lost && customer.stage === st.id;
-                const isPast = !lost && currentIndex > idx;
+                const isCurrent = !lost && !passive && customer.stage === st.id;
+                const isPast = !lost && !passive && currentIndex > idx;
                 return (
                   <li key={st.id} className="flex items-center">
                     <button
@@ -201,7 +209,7 @@ export function StagePipelineBar({
             </ol>
           </nav>
 
-          {!lost && currentIndex >= 0 && (
+          {!lost && !passive && currentIndex >= 0 && (
             <span className="text-[11px] font-semibold text-zinc-500 dark:text-slate-300">
               {currentIndex + 1} / {activeStages.length}
             </span>
@@ -223,6 +231,17 @@ export function StagePipelineBar({
             {customer.includesInstallation ? 'С монтаж' : 'Добави монтаж'}
           </button>
 
+          {writable && !passive && onOpenPassiveModal && (
+            <button
+              type="button"
+              onClick={onOpenPassiveModal}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              <PauseCircle className="h-3.5 w-3.5" />
+              Пасивен
+            </button>
+          )}
+
           {writable && !lost && (
             <button
               type="button"
@@ -235,6 +254,44 @@ export function StagePipelineBar({
           )}
         </div>
       </div>
+
+      {/* Passive Banner (shown when stage is passive) */}
+      {passive && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-300 bg-slate-100/90 px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-800/60">
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+              Пасивен клиент (в изчакване)
+            </p>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              {customer.rejectionReason
+                ? `Бележка: ${customer.rejectionReason}`
+                : 'Няма добавена бележка за изчакване.'}
+            </p>
+          </div>
+          {writable && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {onOpenPassiveModal && (
+                <button
+                  type="button"
+                  onClick={onOpenPassiveModal}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-zinc-900 dark:text-slate-200"
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                  Редактирай / Напомняне
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onSelectStage(getReopenStageForPassive())}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#111827] px-3 py-1.5 text-xs font-bold text-[#F37321] hover:bg-zinc-800 dark:bg-[#F37321] dark:text-[#111827]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Върни в активни
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Lost Banner (shown when stage is lost_customer, lost_quote, or legacy rejected) */}
       {lost && (

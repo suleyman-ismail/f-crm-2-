@@ -32,6 +32,7 @@ import {
   computeLossAnalytics,
   getActivePipelineStages,
   isActivePipelineStage,
+  isPassiveStage,
   isWonStage,
 } from '@/domain/stages';
 import { findStaleQuoteCustomers, STALE_QUOTE_DAYS } from '@/domain/staleQuotes';
@@ -149,6 +150,7 @@ export function DashboardView() {
   );
 
   const activeDeals = customers.filter((c) => isActivePipelineStage(c.stage));
+  const passiveCount = customers.filter((c) => isPassiveStage(c.stage)).length;
   const wonCustomerIds = new Set(
     customers.filter((c) => isWonStage(c.stage)).map((c) => c.id),
   );
@@ -217,7 +219,9 @@ export function DashboardView() {
           <p className="mt-2 text-2xl font-extrabold text-zinc-900 dark:text-white">
             {activeDeals.length}
           </p>
-          <p className="mt-0.5 text-[11px] text-zinc-500">Общо {customers.length} клиенти</p>
+          <p className="mt-0.5 text-[11px] text-zinc-500">
+            Общо {customers.length} клиенти{passiveCount > 0 ? ` · ${passiveCount} пасивни` : ''}
+          </p>
         </div>
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
@@ -526,7 +530,7 @@ export function DashboardView() {
                 Още анализи и указател на екипа
               </span>
               <span className="block truncate text-[11px] text-zinc-500 dark:text-zinc-400">
-                Разпределение по етапи · {countryMap.size} държави · {lossAnalytics.totalLost} загубени · Екип WhatsApp
+                Разпределение по етапи · {countryMap.size} държави · {passiveCount} пасивни · {lossAnalytics.totalLost} загубени · Екип WhatsApp
               </span>
             </span>
           </span>
