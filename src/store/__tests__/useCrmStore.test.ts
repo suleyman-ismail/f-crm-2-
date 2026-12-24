@@ -454,7 +454,7 @@ describe('useCrmStore v1.3.3 safety & sync invariants', () => {
     ) as { version: string };
     const swSrc = fs.readFileSync(path.join(rootDir, 'public/sw.js'), 'utf8');
 
-    expect(APP_VERSION).toBe('1.2.1');
+    expect(APP_VERSION).toBe('1.2.2');
     expect(pkg.version).toBe(APP_VERSION);
     expect(versionJson.version).toBe(APP_VERSION);
     expect(swSrc).toContain(`const CACHE_NAME = 'f-crm-v${APP_VERSION}'`);

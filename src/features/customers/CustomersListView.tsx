@@ -11,6 +11,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Table2,
   UserRound,
   Wrench,
@@ -51,6 +52,19 @@ function readInitialViewMode(): CustomersViewMode {
   }
 }
 
+function formatCompactLastContact(iso: string): string {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return '';
+  const diffMin = Math.max(0, Math.floor((Date.now() - ms) / 60000));
+  if (diffMin < 1) return 'сега';
+  if (diffMin < 60) return `${diffMin} мин`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr} ч`;
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 30) return `${diffDay} д`;
+  return new Date(ms).toLocaleDateString('bg-BG', { day: 'numeric', month: 'short' });
+}
+
 export function CustomersListView() {
   const customers = useCrmStore((s) => s.customers);
   const customerTags = useCrmStore((s) => s.customerTags);
@@ -75,6 +89,7 @@ export function CustomersListView() {
   const [countryFilter, setCountryFilter] = useState<string>('all');
   const [tagFilter, setTagFilter] = useState<string>('all');
   const [onlyInstallation, setOnlyInstallation] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [passiveTarget, setPassiveTarget] = useState<Customer | null>(null);
   const [lossTarget, setLossTarget] = useState<{
     customer: Customer;
@@ -252,6 +267,12 @@ export function CustomersListView() {
     [tagFilter, customerTags],
   );
 
+  const activeFilterCount =
+    (stageFilter !== 'all' ? 1 : 0) +
+    (countryFilter !== 'all' ? 1 : 0) +
+    (effectiveTagFilter !== 'all' ? 1 : 0) +
+    (onlyInstallation ? 1 : 0);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return customers.filter((c) => {
@@ -324,10 +345,7 @@ export function CustomersListView() {
           <p className="text-xs text-zinc-500">
             Показани: {filtered.length} / {customers.length} клиента
             {writable && (
-              <>
-                <span className="hidden sm:inline"> · Десен клик: цвят, закачане и етикет</span>
-                <span className="sm:hidden"> · Задръжте: цвят, закачане и етикет</span>
-              </>
+              <span className="hidden sm:inline"> · Десен клик: цвят, закачане и етикет</span>
             )}
           </p>
         </div>
@@ -443,21 +461,43 @@ export function CustomersListView() {
         </div>
       )}
 
-      {/* Search & Filters */}
-      <div className="fcrm-card space-y-2.5 rounded-2xl p-3">
-        <div className="relative">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Търси фирма, лице за контакт, телефон, държава, град или бележка..."
-            aria-label="Търси клиент"
-            className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/80 ps-9 pe-3 text-sm text-zinc-900 shadow-2xs placeholder:text-zinc-400 focus:border-[#F37321] focus:bg-white focus:ring-2 focus:ring-[#F37321]/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
-          />
+      {/* Search & Filters (single row on mobile with collapsible filter drawer) */}
+      <div className="fcrm-card space-y-2 rounded-2xl p-2.5 sm:space-y-2.5 sm:p-3">
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Търси фирма, телефон, държава..."
+              aria-label="Търси клиент"
+              className="h-9 w-full rounded-xl border border-zinc-200 bg-zinc-50/80 ps-9 pe-3 text-sm text-zinc-900 shadow-2xs placeholder:text-zinc-400 focus:border-[#F37321] focus:bg-white focus:ring-2 focus:ring-[#F37321]/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white sm:h-10"
+            />
+          </div>
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-label={
+              activeFilterCount > 0 ? `Филтри (${activeFilterCount} активни)` : 'Отвори филтри'
+            }
+            onClick={() => setFiltersOpen((prev) => !prev)}
+            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition sm:hidden ${
+              filtersOpen || activeFilterCount > 0
+                ? 'border-[#F37321] bg-orange-50 text-[#C2551E] dark:bg-orange-950/40 dark:text-[#FF8E42]'
+                : 'border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200'
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            {activeFilterCount > 0 && (
+              <span className="rounded-full bg-[#F37321] px-1.5 text-[10px] font-extrabold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={`${filtersOpen ? 'flex' : 'hidden'} flex-wrap items-center gap-2 sm:flex`}>
           {!(viewMode !== 'board' && statusTab === 'passive') && (
             <select
               aria-label="Филтрирай по етап"
@@ -649,7 +689,7 @@ export function CustomersListView() {
                       {c.includesInstallation && (
                         <span
                           title="С включен монтаж"
-                          className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200"
+                          className="hidden shrink-0 items-center gap-0.5 rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200 sm:inline-flex"
                         >
                           <Wrench className="h-2.5 w-2.5" />
                           <span className="hidden lg:inline">Монтаж</span>
@@ -657,14 +697,8 @@ export function CustomersListView() {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <div className="hidden flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 sm:flex">
                       {c.contactName && <span className="truncate">{c.contactName}</span>}
-                      {locationText && (
-                        <span className="inline-flex items-center gap-0.5 truncate font-medium text-zinc-600 dark:text-zinc-300 sm:hidden">
-                          <MapPin className="h-2.5 w-2.5 shrink-0 text-[#F37321]" />
-                          {locationText}
-                        </span>
-                      )}
                       {lost && c.rejectionReason && (
                         <span className="truncate font-medium text-rose-700 dark:text-rose-300">
                           · {c.rejectionReason}
@@ -678,7 +712,7 @@ export function CustomersListView() {
                     </div>
 
                     {(c.tags?.length ?? 0) > 0 && (
-                      <div className="mt-1">
+                      <div className="mt-1 hidden sm:block">
                         <CustomerTagChips
                           tagIds={c.tags}
                           catalog={customerTags}
@@ -706,7 +740,7 @@ export function CustomersListView() {
                 {/* Status Label (Tag) + Compact Quick Actions */}
                 <div
                   data-no-longpress="true"
-                  className="flex items-center justify-between gap-2 border-t border-zinc-200/75 pt-2 sm:shrink-0 sm:justify-end sm:border-t-0 sm:pt-0 dark:border-zinc-700/60"
+                  className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-end"
                 >
                   <div className="flex min-w-0 items-center gap-1.5">
                     <span className="sm:hidden">
@@ -718,6 +752,9 @@ export function CustomersListView() {
                         onSelectPassive={() => setPassiveTarget(c)}
                         onSelectLost={(lossType) => setLossTarget({ customer: c, lossType })}
                       />
+                    </span>
+                    <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 sm:hidden">
+                      · {formatCompactLastContact(c.updatedAt)}
                     </span>
                     <span className="hidden sm:inline-flex">
                       <QuickStageMenu
@@ -734,7 +771,7 @@ export function CustomersListView() {
                       <button
                         type="button"
                         onClick={() => handleQuickStageChange(c.id, getReopenStageForPassive())}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#111827] px-2 py-1 text-[11px] font-bold text-[#F37321] transition hover:bg-zinc-800 dark:bg-[#F37321] dark:text-[#111827]"
+                        className="hidden shrink-0 items-center gap-1 rounded-lg bg-[#111827] px-2 py-1 text-[11px] font-bold text-[#F37321] transition hover:bg-zinc-800 dark:bg-[#F37321] dark:text-[#111827] sm:inline-flex"
                       >
                         <RotateCcw className="h-3 w-3" aria-hidden="true" />
                         <span>Активирай</span>
@@ -742,7 +779,7 @@ export function CustomersListView() {
                     )}
 
                     {openTaskCount > 0 && (
-                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-950/70 dark:text-amber-200">
+                      <span className="hidden shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-950/70 dark:text-amber-200 sm:inline-flex">
                         {openTaskCount} задачи
                       </span>
                     )}

@@ -12,7 +12,7 @@ import type {
   UserRole,
 } from '@/types/crm';
 
-export const APP_VERSION = '1.2.1';
+export const APP_VERSION = '1.2.2';
 export const GENERAL_CHAT_ID = '__team_general__';
 
 export const PRICING_UNITS: Array<{ value: PricingUnit; label: string }> = [
@@ -255,6 +255,16 @@ export const LOGISTICS_OWNER_META: Record<
 };
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
+  {
+    version: '1.2.2',
+    releasedAt: '2026-12-24',
+    title: 'F CRM v1.2.2 — Опростен мобилен интерфейс и меню „Още“',
+    highlights: [
+      'На мобилен екран търсенето и филтрите са събрани в един ред с бутон за отваряне на филтрите',
+      'Мобилните карти на клиентите показват само име на фирма, етап, последен контакт и бърз WhatsApp бутон',
+      'Долното мобилно меню е опростено с бутон „Още“ (Дневник, Задачи, Екипен чат, Обнови и Настройки)',
+    ],
+  },
   {
     version: '1.2.1',
     releasedAt: '2026-12-24',

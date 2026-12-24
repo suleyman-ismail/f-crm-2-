@@ -3,10 +3,12 @@ import {
   Bell,
   BookOpenText,
   CalendarDays,
+  CheckSquare,
   ChevronDown,
   CloudOff,
   CloudUpload,
   LayoutDashboard,
+  Menu,
   MessageSquare,
   Moon,
   Plus,
@@ -15,6 +17,7 @@ import {
   Settings,
   Sun,
   Users,
+  X,
 } from 'lucide-react';
 import { DesktopSidebar } from '@/components/ui/DesktopSidebar/DesktopSidebar';
 import { TeamPhonePromptBanner } from '@/components/ui/TeamPhonePromptBanner/TeamPhonePromptBanner';
@@ -37,7 +40,6 @@ const MOBILE_NAV_ITEMS: Array<{
   { id: 'dashboard', label: 'Табло', icon: LayoutDashboard },
   { id: 'customers', label: 'Клиенти', icon: Users },
   { id: 'calendar', label: 'Календар', icon: CalendarDays },
-  { id: 'journal', label: 'Дневник', icon: BookOpenText },
 ];
 
 export function AppShell({ children }: AppShellProps) {
@@ -63,8 +65,11 @@ export function AppShell({ children }: AppShellProps) {
   const unreadNotifs = notifications.filter((n) => !n.read).length;
   const unreadGeneralChat = getUnreadCustomerChatCount(customerMessages, GENERAL_CHAT_ID, user?.id);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const keyboardOpen = useMobileKeyboardOpen();
+  const isMoreTabActive =
+    activeTab === 'journal' || activeTab === 'tasks' || activeTab === 'settings';
 
   useEffect(() => {
     if (!profileMenuOpen) return;
@@ -174,7 +179,7 @@ export function AppShell({ children }: AppShellProps) {
               onClick={() => setGeneralChatOpen(true)}
               aria-label={`Общ чат на екипа (${unreadGeneralChat} непрочетени)`}
               title="Общ чат на екипа"
-              className={`relative flex h-8 w-8 items-center justify-center rounded-lg transition sm:h-9 sm:w-9 ${
+              className={`relative hidden h-8 w-8 items-center justify-center rounded-lg transition sm:flex sm:h-9 sm:w-9 ${
                 generalChatOpen
                   ? 'bg-slate-800 text-white ring-1 ring-[#F37321]/80'
                   : 'text-zinc-300 hover:bg-slate-800 hover:text-white'
@@ -394,15 +399,17 @@ export function AppShell({ children }: AppShellProps) {
             </div>
           )}
 
-          {MOBILE_NAV_ITEMS.slice(2).map((item) => {
+          {MOBILE_NAV_ITEMS.slice(2, 3).map((item) => {
             const Icon = item.icon;
-            const active =
-              activeTab === item.id || (item.id === 'calendar' && activeTab === 'tasks');
+            const active = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setActiveTab(item.id);
+                }}
                 aria-label={`Долно меню: ${item.label}`}
                 className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition ${
                   active
@@ -415,8 +422,157 @@ export function AppShell({ children }: AppShellProps) {
               </button>
             );
           })}
+
+          <button
+            type="button"
+            onClick={() => setMoreMenuOpen((prev) => !prev)}
+            aria-expanded={moreMenuOpen}
+            aria-label="Долно меню: Още"
+            className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition ${
+              moreMenuOpen || isMoreTabActive
+                ? 'kcrm-orange-text'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+            }`}
+          >
+            <span className="relative inline-flex">
+              <Menu className="h-5 w-5" />
+              {unreadGeneralChat > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -end-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-[#F37321] ring-2 ring-white dark:ring-[#181E29]"
+                />
+              )}
+            </span>
+            <span>Още</span>
+          </button>
         </div>
       </nav>
+
+      {/* Mobile "Още" Quick Drawer */}
+      {moreMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 backdrop-blur-[1px] lg:hidden"
+          onClick={() => setMoreMenuOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Други страници и инструменти"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-t-3xl border-t border-zinc-200 bg-white px-4 pt-3 pb-6 shadow-2xl pb-safe dark:border-zinc-800 dark:bg-[#181E29]"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-sm font-extrabold text-zinc-900 dark:text-white">
+                Още
+              </span>
+              <button
+                type="button"
+                aria-label="Затвори менюто"
+                onClick={() => setMoreMenuOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setActiveTab('journal');
+                }}
+                className={`flex items-center gap-2.5 rounded-2xl border px-3 py-3 text-start text-xs font-bold transition ${
+                  activeTab === 'journal'
+                    ? 'border-[#F37321] bg-orange-50 text-[#C2551E] dark:bg-orange-950/40 dark:text-[#FF8E42]'
+                    : 'border-zinc-200 bg-zinc-50 text-zinc-800 dark:border-zinc-800 dark:bg-slate-900 dark:text-zinc-100'
+                }`}
+              >
+                <BookOpenText className="h-4 w-4 shrink-0 text-[#F37321]" />
+                <span>Дневник</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setActiveTab('tasks');
+                }}
+                className={`flex items-center gap-2.5 rounded-2xl border px-3 py-3 text-start text-xs font-bold transition ${
+                  activeTab === 'tasks'
+                    ? 'border-[#F37321] bg-orange-50 text-[#C2551E] dark:bg-orange-950/40 dark:text-[#FF8E42]'
+                    : 'border-zinc-200 bg-zinc-50 text-zinc-800 dark:border-zinc-800 dark:bg-slate-900 dark:text-zinc-100'
+                }`}
+              >
+                <CheckSquare className="h-4 w-4 shrink-0 text-[#F37321]" />
+                <span>Задачи</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setGeneralChatOpen(true);
+                }}
+                className="flex items-center justify-between gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-3 py-3 text-start text-xs font-bold text-zinc-800 dark:border-zinc-800 dark:bg-slate-900 dark:text-zinc-100"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <MessageSquare className="h-4 w-4 shrink-0 text-[#F37321]" />
+                  <span>Екипен чат</span>
+                </span>
+                {unreadGeneralChat > 0 && (
+                  <span className="rounded-full bg-[#F37321] px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                    {unreadGeneralChat > 9 ? '9+' : unreadGeneralChat}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  void hydrate(true);
+                }}
+                className="flex items-center gap-2.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-3 py-3 text-start text-xs font-bold text-zinc-800 dark:border-zinc-800 dark:bg-slate-900 dark:text-zinc-100"
+              >
+                <RefreshCw className={`h-4 w-4 shrink-0 text-[#F37321] ${syncing ? 'animate-spin' : ''}`} />
+                <span>{syncing ? 'Обновяване...' : 'Обнови'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  toggleDarkMode();
+                  setMoreMenuOpen(false);
+                }}
+                className="flex items-center gap-2.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-3 py-3 text-start text-xs font-bold text-zinc-800 dark:border-zinc-800 dark:bg-slate-900 dark:text-zinc-100"
+              >
+                {darkMode ? (
+                  <Sun className="h-4 w-4 shrink-0 text-[#F37321]" />
+                ) : (
+                  <Moon className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-300" />
+                )}
+                <span>{darkMode ? 'Светла тема' : 'Тъмна тема'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setActiveTab('settings');
+                }}
+                className={`flex items-center gap-2.5 rounded-2xl border px-3 py-3 text-start text-xs font-bold transition ${
+                  activeTab === 'settings'
+                    ? 'border-[#F37321] bg-orange-50 text-[#C2551E] dark:bg-orange-950/40 dark:text-[#FF8E42]'
+                    : 'border-zinc-200 bg-zinc-50 text-zinc-800 dark:border-zinc-800 dark:bg-slate-900 dark:text-zinc-100'
+                }`}
+              >
+                <Settings className="h-4 w-4 shrink-0 text-[#F37321]" />
+                <span>Настройки</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
