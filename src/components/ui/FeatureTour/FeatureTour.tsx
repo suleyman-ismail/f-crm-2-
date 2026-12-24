@@ -33,6 +33,12 @@ export function FeatureTour({
   const currentStep = steps[stepIndex] ?? null;
   const isFirst = stepIndex === 0;
   const isLast = stepIndex >= steps.length - 1;
+  const placeCardAtTop = Boolean(
+    rect &&
+      typeof window !== 'undefined' &&
+      rect.top + rect.height > window.innerHeight * 0.56 &&
+      rect.top > 180,
+  );
 
   useEffect(() => {
     if (open) {
@@ -135,7 +141,11 @@ export function FeatureTour({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"
+            className={
+              rect
+                ? 'absolute inset-0 bg-transparent'
+                : 'absolute inset-0 bg-black/55 backdrop-blur-[1px]'
+            }
           />
 
           {rect && (
@@ -150,11 +160,15 @@ export function FeatureTour({
                 height: rect.height,
               }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="pointer-events-none fixed z-[81] rounded-2xl ring-4 ring-[#F37321] shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]"
+              className="pointer-events-none fixed z-[81] rounded-2xl ring-4 ring-[#F37321] shadow-[0_0_0_9999px_rgba(0,0,0,0.58)]"
             />
           )}
 
-          <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[82] flex justify-center px-4 sm:bottom-8">
+          <div
+            className={`pointer-events-none fixed inset-x-0 z-[82] flex justify-center px-4 ${
+              placeCardAtTop ? 'top-4 sm:top-6' : 'bottom-5 sm:bottom-8'
+            }`}
+          >
             <motion.div
               key={currentStep.id}
               initial={{ opacity: 0, y: 14, scale: 0.98 }}

@@ -255,7 +255,7 @@ export function CustomersListView() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return customers.filter((c) => {
-      if (viewMode === 'list') {
+      if (viewMode !== 'board') {
         if (statusTab === 'active' && (isLostStage(c.stage) || isPassiveStage(c.stage))) {
           return false;
         }
