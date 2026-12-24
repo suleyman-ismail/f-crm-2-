@@ -9,41 +9,61 @@
   --brand-accent-gold: #FFD400;
   --brand-charcoal: #111827;
   --brand-surface: #FFFFFF;
-  --brand-canvas: #F4F5F7;
-  --brand-border: #E5E7EB;
+  --brand-canvas: #F5F6F8;
+  --brand-border: #E4E4E7;
+  --radius: 0.75rem;
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(17, 24, 39, 0.03);
+  --shadow-card-hover: 0 8px 20px -6px rgba(17, 24, 39, 0.1), 0 2px 6px -2px rgba(17, 24, 39, 0.05);
+  --shadow-elevated: 0 20px 45px -12px rgba(17, 24, 39, 0.22), 0 4px 12px -4px rgba(17, 24, 39, 0.1);
 }
 
 .dark {
-  --brand-surface: #181E29;
-  --brand-canvas: #111827;
-  --brand-border: #273244;
+  --brand-surface: #141923;
+  --brand-canvas: #0D1118;
+  --brand-border: #252E3F;
   --brand-orange-text: #FF8E42;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover: 0 10px 26px -8px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 24px 50px -12px rgba(0, 0, 0, 0.65);
 }
 
-html {
-  margin: 0;
-  padding: 0;
-  background-color: var(--brand-canvas);
-  color: #111827;
-  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
+@layer base {
+  html {
+    margin: 0;
+    padding: 0;
+    background-color: var(--brand-canvas);
+    color: #111827;
+    font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background-color: var(--brand-canvas);
-  color: #111827;
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--brand-canvas);
+    color: #111827;
+  }
+
+  .dark body {
+    background-color: var(--brand-canvas);
+    color: #F4F5F7;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 140ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 #root {
   overflow-x: clip;
-}
-
-.dark body {
-  background-color: var(--brand-canvas);
-  color: #F4F5F7;
 }
 
 .pt-safe {
@@ -54,18 +74,95 @@ body {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
-.kcrm-orange-btn {
-  background-color: var(--brand-orange);
-  color: #FFFFFF;
-  font-weight: 600;
+@layer components {
+  .kcrm-orange-btn {
+    background-color: var(--brand-orange);
+    color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgba(194, 85, 30, 0.25), 0 4px 12px -4px rgba(243, 115, 33, 0.42);
+  }
+
+  .kcrm-orange-btn:hover {
+    background-color: var(--brand-orange-hover);
+    box-shadow: 0 2px 4px rgba(194, 85, 30, 0.28), 0 6px 16px -4px rgba(243, 115, 33, 0.48);
+  }
+
+  .kcrm-orange-btn:active {
+    transform: scale(0.985);
+  }
+
+  .kcrm-orange-btn:focus-visible {
+    outline: 2px solid var(--brand-orange);
+    outline-offset: 2px;
+  }
+
+  .kcrm-orange-text {
+    color: var(--brand-orange-text);
+  }
+
+  /* shadcn/ui-inspired surface & elevation helpers (layered so Tailwind utilities always win) */
+  .fcrm-card {
+    border: 1px solid var(--brand-border);
+    background-color: var(--brand-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .fcrm-card-interactive {
+    border: 1px solid var(--brand-border);
+    background-color: var(--brand-surface);
+    box-shadow: var(--shadow-card);
+    transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fcrm-card-interactive:hover {
+    border-color: rgba(243, 115, 33, 0.45);
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-1px);
+  }
 }
 
-.kcrm-orange-btn:hover {
-  background-color: var(--brand-orange-hover);
+@keyframes fcrm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.kcrm-orange-text {
-  color: var(--brand-orange-text);
+@keyframes fcrm-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fcrm-view-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fcrm-fade-in {
+  animation: fcrm-fade-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fcrm-pop-in {
+  animation: fcrm-pop-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fcrm-view-enter {
+  /* Opacity-only without fill-mode so position:fixed children stay viewport-anchored */
+  animation: fcrm-view-enter 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .kcrm-no-scrollbar {

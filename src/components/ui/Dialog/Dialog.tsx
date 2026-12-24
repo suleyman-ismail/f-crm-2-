@@ -29,7 +29,7 @@ export const DialogContent = forwardRef<
   <DialogPrimitive.Content
     ref={ref}
     className={cn(
-      'w-full max-h-[92dvh] overflow-y-auto overscroll-y-contain rounded-t-2xl border border-zinc-200 bg-white pb-safe shadow-2xl outline-none dark:border-zinc-800 dark:bg-zinc-950 sm:rounded-2xl',
+      'fcrm-pop-in w-full max-h-[92dvh] overflow-y-auto overscroll-y-contain rounded-t-2xl border border-zinc-200/90 bg-white pb-safe shadow-[var(--shadow-elevated)] outline-none dark:border-zinc-800 dark:bg-zinc-950 sm:rounded-2xl',
       className,
     )}
     {...props}

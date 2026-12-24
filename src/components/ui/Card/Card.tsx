@@ -3,10 +3,10 @@ import { cn } from '@/lib/utils';
 
 export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div
+  <div
       ref={ref}
       className={cn(
-        'rounded-2xl border border-zinc-200 bg-white text-zinc-900 shadow-2xs dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50',
+        'fcrm-card rounded-2xl text-zinc-900 dark:text-zinc-50',
         className,
       )}
       {...props}

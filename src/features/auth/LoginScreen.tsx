@@ -1,5 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link2, ShieldCheck, User, CheckCircle2 } from 'lucide-react';
+import { Button } from '@/components/ui/Button/Button';
+import { Card } from '@/components/ui/Card/Card';
+import { Input } from '@/components/ui/Input/Input';
 import { PasswordInput } from '@/components/ui/PasswordInput/PasswordInput';
 import {
   crmApi,
@@ -100,25 +103,29 @@ export function LoginScreen() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#111827] px-4 py-8 text-white">
-      <div className="w-full max-w-md space-y-6">
+    <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#0D1118] px-4 py-8 text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#F37321]/18 blur-3xl"
+      />
+      <div className="fcrm-view-enter relative z-10 w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
           <img
             src="./icon-192.png"
             alt="F CRM лого"
-            className="h-20 w-20 rounded-2xl shadow-xl ring-2 ring-[#F37321]/60"
+            className="h-20 w-20 rounded-2xl shadow-2xl ring-2 ring-[#F37321]/70"
           />
           <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-white">
             F CRM
           </h1>
-          <p className="mt-1 text-xs font-medium uppercase tracking-widest text-[#F37321]">
+          <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-[#F37321]">
             Flexi Home · Управление на клиенти и проекти
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-[#181E29] p-6 shadow-2xl">
+        <Card className="border-slate-800/90 bg-[#141923]/95 p-6 text-white shadow-[var(--shadow-elevated)] backdrop-blur-sm">
           <div className="mb-5">
-            <h2 className="text-lg font-bold text-white">
+            <h2 className="text-lg font-bold tracking-tight text-white">
               {firstRun ? 'Първоначална настройка — Супер Админ' : 'Вход в системата'}
             </h2>
             <p className="mt-1 text-xs text-slate-400">
@@ -134,34 +141,34 @@ export function LoginScreen() {
                 <div>
                   <label
                     htmlFor="setup-fullname"
-                    className="mb-1 block text-xs font-semibold text-slate-300"
+                    className="mb-1.5 block text-xs font-semibold text-slate-300"
                   >
                     Име и фамилия
                   </label>
-                  <input
+                  <Input
                     id="setup-fullname"
                     type="text"
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Напр. Иван Петров"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F37321] focus:outline-none"
+                    className="h-10 border-slate-700 bg-slate-950/90 px-3.5 text-sm text-white placeholder:text-slate-500"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="setup-email"
-                    className="mb-1 block text-xs font-semibold text-slate-300"
+                    className="mb-1.5 block text-xs font-semibold text-slate-300"
                   >
                     Имейл (по избор, само за профила)
                   </label>
-                  <input
+                  <Input
                     id="setup-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F37321] focus:outline-none"
+                    className="h-10 border-slate-700 bg-slate-950/90 px-3.5 text-sm text-white placeholder:text-slate-500"
                   />
                 </div>
               </>
@@ -170,13 +177,13 @@ export function LoginScreen() {
             <div>
               <label
                 htmlFor="login-username"
-                className="mb-1 block text-xs font-semibold text-slate-300"
+                className="mb-1.5 block text-xs font-semibold text-slate-300"
               >
                 Потребителско име
               </label>
               <div className="relative">
                 <User className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
+                <Input
                   id="login-username"
                   type="text"
                   autoComplete="username"
@@ -184,7 +191,7 @@ export function LoginScreen() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="потребител"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 ps-10 pe-3.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F37321] focus:outline-none"
+                  className="h-10 border-slate-700 bg-slate-950/90 ps-10 pe-3.5 text-sm text-white placeholder:text-slate-500"
                 />
               </div>
             </div>
@@ -192,7 +199,7 @@ export function LoginScreen() {
             <div>
               <label
                 htmlFor="login-password"
-                className="mb-1 block text-xs font-semibold text-slate-300"
+                className="mb-1.5 block text-xs font-semibold text-slate-300"
               >
                 Парола
               </label>
@@ -217,10 +224,11 @@ export function LoginScreen() {
               </div>
             )}
 
-            <button
+            <Button
               type="submit"
+              size="lg"
               disabled={submitting}
-              className="kcrm-orange-btn flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm transition disabled:opacity-60"
+              className="kcrm-orange-btn w-full text-sm text-white"
             >
               <ShieldCheck className="h-4 w-4" />
               {submitting
@@ -228,7 +236,7 @@ export function LoginScreen() {
                 : firstRun
                   ? 'Създай Супер Админ и влез'
                   : 'Вход'}
-            </button>
+            </Button>
           </form>
 
           <div className="mt-5 border-t border-slate-800 pt-4">
@@ -276,7 +284,7 @@ export function LoginScreen() {
               </div>
             )}
           </div>
-        </div>
+        </Card>
 
         <p className="text-center text-[11px] text-slate-500">
           Flexi Home · Сглобяеми и мобилни къщи · flexi-home.eu

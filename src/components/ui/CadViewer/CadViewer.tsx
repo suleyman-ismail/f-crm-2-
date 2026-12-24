@@ -378,7 +378,7 @@ export function CadViewer({
 
         {/* Layers Drawer */}
         {layersOpen && doc && (
-          <aside className="max-h-[58vh] w-full overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900 lg:w-60 space-y-2">
+          <aside className="max-h-[58vh] w-full overflow-y-auto fcrm-card rounded-2xl p-3  lg:w-60 space-y-2">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-2 dark:border-zinc-800">
               <span className="text-xs font-bold text-zinc-900 dark:text-white">CAD слоеве</span>
               <div className="flex gap-1.5 text-[11px]">

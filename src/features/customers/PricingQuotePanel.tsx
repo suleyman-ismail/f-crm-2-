@@ -246,7 +246,7 @@ export function PricingQuotePanel({ customer, onGeneratedAndEmail }: PricingQuot
     <div className="space-y-4">
       {/* KPI Financial Strip */}
       <div className={`grid gap-3 ${allowCosts ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-2'}`}>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="fcrm-card rounded-2xl p-4 ">
           <p className="text-xs font-semibold text-zinc-500">Обща продажна цена</p>
           <p className="mt-1 text-xl font-extrabold text-zinc-900 dark:text-white">
             {formatMoney(summary.totalSellEur, 'EUR')}
@@ -271,7 +271,7 @@ export function PricingQuotePanel({ customer, onGeneratedAndEmail }: PricingQuot
                 {formatMoney(summary.netProfitEur ?? 0, 'EUR')}
               </p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="fcrm-card rounded-2xl p-4 ">
               <p className="text-xs font-semibold text-zinc-500">Марж на печалба</p>
               <p className="mt-1 text-xl font-extrabold kcrm-orange-text">
                 {summary.marginPercent ?? 0}%
@@ -514,7 +514,7 @@ export function PricingQuotePanel({ customer, onGeneratedAndEmail }: PricingQuot
       {writable && (
         <form
           onSubmit={handleAddItem}
-          className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+          className="space-y-3 fcrm-card rounded-2xl p-4 shadow-xs "
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -718,7 +718,7 @@ export function PricingQuotePanel({ customer, onGeneratedAndEmail }: PricingQuot
       )}
 
       {/* Items Comparison Table */}
-      <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="overflow-x-auto fcrm-card rounded-2xl shadow-xs ">
         <table className="w-full text-start text-xs">
           <thead className="border-b border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
             <tr>

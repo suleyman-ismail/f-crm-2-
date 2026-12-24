@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center">
-          <div className="max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="max-w-md fcrm-card rounded-2xl p-6 shadow-sm ">
             <AlertTriangle className="mx-auto h-10 w-10 text-[#F37321]" />
             <h2 className="mt-3 text-lg font-bold text-zinc-900 dark:text-white">
               Възникна грешка на екрана

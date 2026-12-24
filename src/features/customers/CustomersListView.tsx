@@ -425,7 +425,7 @@ export function CustomersListView() {
       )}
 
       {/* Search & Filters */}
-      <div className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-3 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="fcrm-card space-y-2.5 rounded-2xl p-3">
         <div className="relative">
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
@@ -434,7 +434,7 @@ export function CustomersListView() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Търси фирма, лице за контакт, телефон, държава, град или бележка..."
             aria-label="Търси клиент"
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 ps-9 pe-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#F37321] focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+            className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/80 ps-9 pe-3 text-sm text-zinc-900 shadow-2xs placeholder:text-zinc-400 focus:border-[#F37321] focus:bg-white focus:ring-2 focus:ring-[#F37321]/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
           />
         </div>
 
@@ -444,7 +444,7 @@ export function CustomersListView() {
               aria-label="Филтрирай по етап"
               value={stageFilter}
               onChange={(e) => setStageFilter(e.target.value as StageFilterValue)}
-              className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+              className="h-9 rounded-xl border border-zinc-200 bg-zinc-50/90 px-3 text-xs font-semibold text-zinc-800 shadow-2xs hover:border-zinc-300 focus:border-[#F37321] focus:ring-2 focus:ring-[#F37321]/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
             >
               <option value="all">Всички етапи</option>
               {statusTab === 'all' && <option value="active_all">Всички активни процеси</option>}
@@ -461,7 +461,7 @@ export function CustomersListView() {
             aria-label="Филтрирай по държава"
             value={countryFilter}
             onChange={(e) => setCountryFilter(e.target.value)}
-            className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+            className="h-9 rounded-xl border border-zinc-200 bg-zinc-50/90 px-3 text-xs font-semibold text-zinc-800 shadow-2xs hover:border-zinc-300 focus:border-[#F37321] focus:ring-2 focus:ring-[#F37321]/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
           >
             <option value="all">Всички държави</option>
             {countries.map((country) => (
@@ -475,7 +475,7 @@ export function CustomersListView() {
             aria-label="Филтрирай по етикет"
             value={effectiveTagFilter}
             onChange={(e) => setTagFilter(e.target.value)}
-            className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+            className="h-9 rounded-xl border border-zinc-200 bg-zinc-50/90 px-3 text-xs font-semibold text-zinc-800 shadow-2xs hover:border-zinc-300 focus:border-[#F37321] focus:ring-2 focus:ring-[#F37321]/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
           >
             <option value="all">Всички етикети</option>
             {customerTags.map((tag) => (

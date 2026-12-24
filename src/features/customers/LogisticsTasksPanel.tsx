@@ -156,7 +156,7 @@ export function LogisticsPanel({ customer }: LogisticsPanelProps) {
 
   return (
     <form onSubmit={handleSave} className="space-y-4">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 space-y-3">
+      <div className="fcrm-card rounded-2xl p-4 shadow-xs  space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Container className="h-4 w-4 text-[#F37321]" />
@@ -296,7 +296,7 @@ export function LogisticsPanel({ customer }: LogisticsPanelProps) {
       </div>
 
       {/* Payment Milestones */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 space-y-3">
+      <div className="fcrm-card rounded-2xl p-4 shadow-xs  space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <CreditCard className="h-4 w-4 text-emerald-600" />
@@ -462,7 +462,7 @@ export function CustomerTasksPanel({ customer }: CustomerTasksPanelProps) {
       {writable && (
         <form
           onSubmit={handleAdd}
-          className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 space-y-3"
+          className="fcrm-card rounded-2xl p-4 shadow-xs  space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>

@@ -196,7 +196,7 @@ export function CustomerProjectsPanel({ customer }: CustomerProjectsPanelProps) 
     return (
       <div
         key={p.id}
-        className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+        className="space-y-2.5 fcrm-card rounded-2xl p-4 shadow-xs "
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
@@ -275,7 +275,7 @@ export function CustomerProjectsPanel({ customer }: CustomerProjectsPanelProps) 
     <div className="space-y-4">
       {/* KPI Strip */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="fcrm-card rounded-2xl p-3.5 ">
           <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-500">
             <FolderKanban className="h-3.5 w-3.5 text-[#F37321]" /> Активни проекти
           </p>
@@ -283,7 +283,7 @@ export function CustomerProjectsPanel({ customer }: CustomerProjectsPanelProps) 
             {activeProjects.length}
           </p>
         </div>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="fcrm-card rounded-2xl p-3.5 ">
           <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-500">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Минали поръчки
           </p>
@@ -291,7 +291,7 @@ export function CustomerProjectsPanel({ customer }: CustomerProjectsPanelProps) 
             {pastProjects.length}
           </p>
         </div>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="fcrm-card rounded-2xl p-3.5 ">
           <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-500">
             <Building2 className="h-3.5 w-3.5 text-sky-600" /> Общ обем на проектите
           </p>
@@ -303,7 +303,7 @@ export function CustomerProjectsPanel({ customer }: CustomerProjectsPanelProps) 
 
       {/* Add / Edit Project Toggle & Form */}
       {writable && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="fcrm-card rounded-2xl p-4 shadow-xs ">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
@@ -543,7 +543,7 @@ export function CustomerProjectsPanel({ customer }: CustomerProjectsPanelProps) 
       )}
 
       {/* Full Customer Activity History Timeline */}
-      <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="fcrm-card rounded-2xl p-4 shadow-xs ">
         <div className="mb-3 flex items-center gap-2">
           <History className="h-4 w-4 text-[#F37321]" />
           <h3 className="text-sm font-bold text-zinc-900 dark:text-white">

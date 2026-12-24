@@ -230,7 +230,7 @@ export function CalendarView({ initialSection = 'calendar' }: CalendarViewProps)
       ) : (
       <div className="grid gap-4 lg:grid-cols-12">
         {/* Monthly Calendar Grid */}
-        <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 lg:col-span-7">
+        <div className="fcrm-card rounded-2xl p-4 shadow-xs  lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <button
               type="button"
@@ -299,7 +299,7 @@ export function CalendarView({ initialSection = 'calendar' }: CalendarViewProps)
 
         {/* Selected Day + Upcoming Agenda */}
         <div className="space-y-4 lg:col-span-5">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 space-y-3">
+          <div className="fcrm-card rounded-2xl p-4 shadow-xs  space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-zinc-900 dark:text-white">
                 Избран ден: {selectedDate}
@@ -372,7 +372,7 @@ export function CalendarView({ initialSection = 'calendar' }: CalendarViewProps)
             )}
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 space-y-2.5">
+          <div className="fcrm-card rounded-2xl p-4 shadow-xs  space-y-2.5">
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Всички планирани</h3>
             {upcomingEvents.length === 0 ? (
               <p className="py-4 text-center text-xs text-zinc-500">Календарът все още е празен.</p>

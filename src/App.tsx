@@ -332,28 +332,33 @@ export function App() {
         />
 
         <AppShell>
-          {activeCustomer && customerViewMode === 'page' ? (
-            <CustomerDetailView key={activeCustomer.id} customer={activeCustomer} mode="page" />
-          ) : activeTab === 'dashboard' ? (
-            <DashboardView />
-          ) : activeTab === 'customers' ? (
-            <CustomersListView />
-          ) : activeTab === 'tasks' ? (
-            <CalendarView initialSection="tasks" />
-          ) : activeTab === 'calendar' ? (
-            <CalendarView initialSection="calendar" />
-          ) : activeTab === 'journal' ? (
-            <JournalView />
-          ) : (
-            <AdminSettingsView
-              pushState={pwa.pushState}
-              canInstallPwa={Boolean(pwa.installPrompt)}
-              onEnablePush={pwa.enablePushNotifications}
-              onSendTestPush={pwa.sendTestPushNotification}
-              onInstallPwa={pwa.triggerInstallPrompt}
-              onOpenExcelImport={() => setExcelImportOpen(true)}
-            />
-          )}
+          <div
+            key={activeCustomer && customerViewMode === 'page' ? `cust-${activeCustomer.id}` : activeTab}
+            className="fcrm-view-enter"
+          >
+            {activeCustomer && customerViewMode === 'page' ? (
+              <CustomerDetailView key={activeCustomer.id} customer={activeCustomer} mode="page" />
+            ) : activeTab === 'dashboard' ? (
+              <DashboardView />
+            ) : activeTab === 'customers' ? (
+              <CustomersListView />
+            ) : activeTab === 'tasks' ? (
+              <CalendarView initialSection="tasks" />
+            ) : activeTab === 'calendar' ? (
+              <CalendarView initialSection="calendar" />
+            ) : activeTab === 'journal' ? (
+              <JournalView />
+            ) : (
+              <AdminSettingsView
+                pushState={pwa.pushState}
+                canInstallPwa={Boolean(pwa.installPrompt)}
+                onEnablePush={pwa.enablePushNotifications}
+                onSendTestPush={pwa.sendTestPushNotification}
+                onInstallPwa={pwa.triggerInstallPrompt}
+                onOpenExcelImport={() => setExcelImportOpen(true)}
+              />
+            )}
+          </div>
         </AppShell>
 
         <CustomerQuickModal

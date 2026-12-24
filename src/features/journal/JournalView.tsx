@@ -345,7 +345,7 @@ export function JournalView() {
         )
       ) : (
         /* История на протоколите Vertical Milestone Timeline */
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="fcrm-card rounded-2xl p-5 shadow-xs ">
           <h2 className="text-base font-extrabold text-zinc-900 dark:text-white">
             Flexi Home — История на протоколите
           </h2>

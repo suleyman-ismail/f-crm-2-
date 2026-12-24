@@ -33,6 +33,7 @@ export function Modal({
     if (!open) return;
     const releaseScrollLock = lockBodyScroll();
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       if (e.key === 'Escape') {
         e.stopPropagation();
         onClose();
@@ -62,7 +63,7 @@ export function Modal({
     >
       <DialogPortal>
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          className="fcrm-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-4"
           onClick={onClose}
           onWheel={handleBackdropWheel}
         >

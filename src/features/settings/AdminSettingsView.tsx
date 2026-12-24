@@ -500,7 +500,7 @@ export function AdminSettingsView({
         id="settings-panel-account"
         role="tabpanel"
         aria-labelledby="settings-tab-account"
-        className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+        className="space-y-3 fcrm-card rounded-2xl p-4 shadow-xs "
       >
         <div className="flex items-center gap-2">
           <UserCog className="h-4 w-4 text-[#F37321]" />
@@ -615,7 +615,7 @@ export function AdminSettingsView({
           id="settings-panel-team"
           role="tabpanel"
           aria-labelledby="settings-tab-team"
-          className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+          className="space-y-3 fcrm-card rounded-2xl p-4 shadow-xs "
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -922,7 +922,7 @@ export function AdminSettingsView({
           role="tabpanel"
           aria-labelledby="settings-tab-team"
           aria-label="WhatsApp указател на екипа"
-          className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+          className="space-y-3 fcrm-card rounded-2xl p-4 shadow-xs "
         >
           <div className="flex items-center gap-2">
             <MessageCircle className="h-4 w-4 text-emerald-600" />
@@ -992,7 +992,7 @@ export function AdminSettingsView({
 
       {/* Own Password Change (All Signed-In Users) */}
       {settingsTab === 'account' && (
-      <section className="rounded-2xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="fcrm-card rounded-2xl shadow-xs ">
         <button
           type="button"
           onClick={() => setPasswordOpen((v) => !v)}
@@ -1061,7 +1061,7 @@ export function AdminSettingsView({
         id="settings-panel-notifications"
         role="tabpanel"
         aria-labelledby="settings-tab-notifications"
-        className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+        className="space-y-3 fcrm-card rounded-2xl p-4 shadow-xs "
       >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -1144,7 +1144,7 @@ export function AdminSettingsView({
           id="settings-panel-system"
           role="tabpanel"
           aria-labelledby="settings-tab-system"
-          className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+          className="space-y-3 fcrm-card rounded-2xl p-4 shadow-xs "
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -1254,7 +1254,7 @@ export function AdminSettingsView({
 
       {/* Changelog History (latest shown, older collapsed) */}
       {settingsTab === 'system' && (
-      <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="space-y-2.5 fcrm-card rounded-2xl p-4 shadow-xs ">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-[#F37321]" />

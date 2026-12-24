@@ -125,7 +125,7 @@ export function TasksView({ embedded = false }: TasksViewProps) {
       {writable && (
         <form
           onSubmit={handleCreateTask}
-          className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 space-y-3"
+          className="fcrm-card rounded-2xl p-4 shadow-xs  space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-zinc-900 dark:text-white">
