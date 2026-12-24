@@ -11,6 +11,8 @@
   --brand-surface: #FFFFFF;
   --brand-canvas: #F5F6F8;
   --brand-border: #E4E4E7;
+  --brand-ink: #111827;
+  --brand-muted: #52525B;
   --radius: 0.75rem;
   --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(17, 24, 39, 0.03);
   --shadow-card-hover: 0 8px 20px -6px rgba(17, 24, 39, 0.1), 0 2px 6px -2px rgba(17, 24, 39, 0.05);
@@ -21,6 +23,8 @@
   --brand-surface: #141923;
   --brand-canvas: #0D1118;
   --brand-border: #252E3F;
+  --brand-ink: #F4F5F7;
+  --brand-muted: #94A3B8;
   --brand-orange-text: #FF8E42;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-card-hover: 0 10px 26px -8px rgba(0, 0, 0, 0.45);

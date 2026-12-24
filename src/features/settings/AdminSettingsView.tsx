@@ -1262,7 +1262,16 @@ export function AdminSettingsView({
               История на версиите
             </h2>
           </div>
-          {CHANGELOG_RELEASES.length > 1 && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('fcrm:start-tour'))}
+              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-semibold text-zinc-700 hover:border-[#F37321] hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+            >
+              <Sparkles className="h-3 w-3 text-[#F37321]" />
+              <span>Обиколка на новостите</span>
+            </button>
+            {CHANGELOG_RELEASES.length > 1 && (
             <button
               type="button"
               onClick={() => setShowAllChangelog((v) => !v)}
@@ -1272,7 +1281,8 @@ export function AdminSettingsView({
               <span>{showAllChangelog ? 'Свий' : `Всички (${CHANGELOG_RELEASES.length})`}</span>
               {showAllChangelog ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </button>
-          )}
+            )}
+          </div>
         </div>
         {(showAllChangelog ? CHANGELOG_RELEASES : CHANGELOG_RELEASES.slice(0, 1)).map((rel) => (
           <div key={rel.version} className="space-y-1.5 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-950">

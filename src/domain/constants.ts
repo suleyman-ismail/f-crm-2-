@@ -12,7 +12,7 @@ import type {
   UserRole,
 } from '@/types/crm';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.2.1';
 export const GENERAL_CHAT_ID = '__team_general__';
 
 export const PRICING_UNITS: Array<{ value: PricingUnit; label: string }> = [
@@ -255,6 +255,17 @@ export const LOGISTICS_OWNER_META: Record<
 };
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
+  {
+    version: '1.2.1',
+    releasedAt: '2026-12-24',
+    title: 'F CRM v1.2.1 — Chrome раздели, графики, Таблица и обиколка на новостите',
+    highlights: [
+      'Работни раздели в стил Chrome (сива лента, само активният раздел е бял)',
+      'Интерактивни графики (Recharts) на таблото за разпределение по етапи и държави',
+      'Нов сортируем изглед „Таблица“ (TanStack Table) с избор на видими колони и клавиатурна навигация',
+      'Еднократна обиколка на новостите (FeatureTour) с плавни анимации, достъпна отново от „Какво ново“ и Настройки',
+    ],
+  },
   {
     version: '1.2.0',
     releasedAt: '2026-12-24',

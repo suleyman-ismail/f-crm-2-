@@ -103,8 +103,9 @@ export function WorkspaceTabBar() {
 
   return (
     <nav
+      data-tour="workspace-tabs"
       aria-label="Отворени раздели в работното пространство"
-      className="sticky top-0 z-20 hidden h-12 shrink-0 items-center gap-1 border-b border-zinc-200 bg-white/95 px-2 backdrop-blur dark:border-[#273244] dark:bg-[#181E29]/95 lg:flex"
+      className="sticky top-0 z-20 hidden h-12 shrink-0 items-center gap-1 border-b border-zinc-300/80 bg-zinc-200/90 px-2 backdrop-blur dark:border-[#273244] dark:bg-[#1E2430]/95 lg:flex"
     >
       {overflowLeft && (
         <button
@@ -147,10 +148,10 @@ export function WorkspaceTabBar() {
                       closeWorkspaceTab(tab.id);
                     }
                   }}
-                  className={`group flex h-9 shrink-0 items-center rounded-t-xl border-b-2 transition ${
+                  className={`group flex h-9 shrink-0 items-center rounded-t-xl border transition ${
                     isActive
-                      ? 'border-[#F37321] bg-[#F4F5F7] font-bold text-slate-950 dark:bg-[#111827] dark:text-white'
-                      : 'border-transparent text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
+                      ? 'relative z-10 -mb-px h-[37px] border-x border-t border-zinc-300/80 border-b-white bg-white font-bold text-slate-950 shadow-[0_-1px_4px_rgba(0,0,0,0.06)] dark:border-[#273244] dark:border-b-[#0D1118] dark:bg-[#0D1118] dark:text-white'
+                      : 'border-transparent border-r-zinc-300/60 text-zinc-600 hover:bg-zinc-300/55 hover:text-zinc-900 dark:border-r-slate-700/60 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-slate-100'
                   }`}
                 >
                   <button

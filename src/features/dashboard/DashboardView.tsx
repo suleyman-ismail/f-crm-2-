@@ -21,6 +21,7 @@ import {
   CustomerTagChips,
   CustomerTagContextMenu,
 } from '@/components/ui/CustomerTagPicker/CustomerTagPicker';
+import { DashboardCharts } from '@/components/ui/DashboardCharts/DashboardCharts';
 import { PinnedCustomerSquareGrid } from '@/components/ui/PinnedCustomerSquareGrid/PinnedCustomerSquareGrid';
 import {
   CALENDAR_TYPE_META,
@@ -520,6 +521,19 @@ export function DashboardView() {
           )}
         </div>
       </div>
+
+      {/* Interactive Recharts Pipeline & Country Analytics */}
+      <DashboardCharts
+        stageData={stageCounts.map((s) => ({
+          id: s.id,
+          label: s.shortLabel,
+          count: s.count,
+          color: s.dotColor,
+        }))}
+        countryData={topCountries.map(([country, count]) => ({ country, count }))}
+        onSelectStage={() => setActiveTab('customers')}
+        onSelectCountry={() => setActiveTab('customers')}
+      />
 
       {/* Collapsible Secondary Analytics & Team Directory */}
       <div className="space-y-3">

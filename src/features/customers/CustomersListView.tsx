@@ -11,9 +11,11 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Table2,
   UserRound,
   Wrench,
 } from 'lucide-react';
+import { CustomersDataTable } from '@/components/ui/CustomersDataTable/CustomersDataTable';
 import {
   CustomerTagChips,
   CustomerTagContextMenu,
@@ -34,13 +36,16 @@ import { useCrmStore } from '@/store/useCrmStore';
 import type { Customer, CustomerStage, LostCustomerStage } from '@/types/crm';
 import { CustomersBoardView } from './CustomersBoardView';
 
-type CustomersViewMode = 'list' | 'board';
+type CustomersViewMode = 'list' | 'table' | 'board';
 type StatusTab = 'active' | 'passive' | 'lost' | 'all';
 type StageFilterValue = CustomerStage | 'all' | 'active_all' | 'lost_all';
 
 function readInitialViewMode(): CustomersViewMode {
   try {
-    return localStorage.getItem('fcrm_customers_view') === 'board' ? 'board' : 'list';
+    const saved = localStorage.getItem('fcrm_customers_view');
+    if (saved === 'board') return 'board';
+    if (saved === 'table') return 'table';
+    return 'list';
   } catch {
     return 'list';
   }
@@ -328,8 +333,9 @@ export function CustomersListView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* List / Board Switcher */}
+          {/* List / Table / Board Switcher */}
           <div
+            data-tour="customers-view-modes"
             role="group"
             aria-label="Режим на преглед на клиенти"
             className="inline-flex rounded-xl border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900"
@@ -346,6 +352,19 @@ export function CustomersListView() {
             >
               <List className="h-3.5 w-3.5" />
               Списък
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'table'}
+              onClick={() => handleSetViewMode('table')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                viewMode === 'table'
+                  ? 'bg-[#111827] text-[#F37321] dark:bg-[#F37321] dark:text-[#111827]'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+              }`}
+            >
+              <Table2 className="h-3.5 w-3.5" />
+              Таблица
             </button>
             <button
               type="button"
@@ -375,8 +394,8 @@ export function CustomersListView() {
         </div>
       </div>
 
-      {/* Segmented Status Tabs (List mode) */}
-      {viewMode === 'list' && (
+      {/* Segmented Status Tabs (List & Table modes) */}
+      {viewMode !== 'board' && (
         <div
           role="tablist"
           aria-label="Категория клиенти"
@@ -439,7 +458,7 @@ export function CustomersListView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {!(viewMode === 'list' && statusTab === 'passive') && (
+          {!(viewMode !== 'board' && statusTab === 'passive') && (
             <select
               aria-label="Филтрирай по етап"
               value={stageFilter}
@@ -528,7 +547,7 @@ export function CustomersListView() {
           <p className="mt-1 text-xs text-zinc-500">
             От бутона <strong>+</strong> отдолу можете да добавите нов клиент или да импортирате списък от Excel.
           </p>
-          {viewMode === 'list' && customers.length > 0 && statusTab !== 'all' && (
+          {viewMode !== 'board' && customers.length > 0 && statusTab !== 'all' && (
             <button
               type="button"
               onClick={() => handleSelectStatusTab('all')}
@@ -538,6 +557,11 @@ export function CustomersListView() {
             </button>
           )}
         </div>
+      ) : viewMode === 'table' ? (
+        <CustomersDataTable
+          customers={filtered}
+          onOpenCustomer={(id) => openCustomer(id)}
+        />
       ) : viewMode === 'board' ? (
         <CustomersBoardView
           customers={filtered}

@@ -8,6 +8,7 @@ interface WhatsNewModalProps {
   onDismiss: () => void;
   onDismissBanner?: () => void;
   onApplyUpdate: () => void;
+  onStartTour?: () => void;
 }
 
 export function WhatsNewModal({
@@ -16,6 +17,7 @@ export function WhatsNewModal({
   onDismiss,
   onDismissBanner,
   onApplyUpdate,
+  onStartTour,
 }: WhatsNewModalProps) {
   return (
     <>
@@ -87,7 +89,20 @@ export function WhatsNewModal({
               ))}
             </ul>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
+              {onStartTour && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDismiss();
+                    onStartTour();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                >
+                  <Sparkles className="h-4 w-4 text-[#F37321]" />
+                  Стартирай обиколка
+                </button>
+              )}
               {updateReady && (
                 <button
                   type="button"
