@@ -325,5 +325,42 @@ describe('workspaceTabs', () => {
       expect(localStorage.getItem(SIDEBAR_COLLAPSED_KEY)).toBe('0');
       expect(loadSidebarCollapsed()).toBe(false);
     });
+
+    it('opens new customer tabs right next to section:customers when that tab is open', () => {
+      let tabs = createDefaultWorkspaceState().tabs;
+      tabs = upsertSectionWorkspaceTab(tabs, 'customers').tabs;
+      tabs = upsertSectionWorkspaceTab(tabs, 'calendar').tabs;
+      tabs = upsertSectionWorkspaceTab(tabs, 'settings').tabs;
+
+      const first = upsertCustomerWorkspaceTab(tabs, 'cus_a', 'notes');
+      expect(first.tabs.map((t) => t.id)).toEqual([
+        DASHBOARD_TAB_ID,
+        'section:customers',
+        'customer:cus_a',
+        'section:calendar',
+        'section:settings',
+      ]);
+
+      const second = upsertCustomerWorkspaceTab(first.tabs, 'cus_b', 'pricing');
+      expect(second.tabs.map((t) => t.id)).toEqual([
+        DASHBOARD_TAB_ID,
+        'section:customers',
+        'customer:cus_b',
+        'customer:cus_a',
+        'section:calendar',
+        'section:settings',
+      ]);
+
+      // Overflowing MAX_OPEN_WORKSPACE_TABS keeps section:customers and evicts oldest customer (ov_1)
+      let overflow = upsertSectionWorkspaceTab(createDefaultWorkspaceState().tabs, 'customers').tabs;
+      for (let i = 1; i <= MAX_OPEN_WORKSPACE_TABS + 1; i += 1) {
+        overflow = upsertCustomerWorkspaceTab(overflow, `ov_${i}`).tabs;
+      }
+      expect(overflow).toHaveLength(MAX_OPEN_WORKSPACE_TABS);
+      expect(overflow[0].id).toBe(DASHBOARD_TAB_ID);
+      expect(overflow[1].id).toBe('section:customers');
+      expect(overflow[2].id).toBe(`customer:ov_${MAX_OPEN_WORKSPACE_TABS + 1}`);
+      expect(overflow.some((t) => t.id === 'customer:ov_1')).toBe(false);
+    });
   });
 });

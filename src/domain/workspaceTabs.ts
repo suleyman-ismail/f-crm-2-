@@ -146,7 +146,30 @@ function isTabPinned(tab: WorkspaceTab): boolean {
 function enforceMaxTabs(tabs: WorkspaceTab[], protectTabId?: string): WorkspaceTab[] {
   let next = ensureDashboardPinnedFirst(tabs);
   while (next.length > MAX_OPEN_WORKSPACE_TABS) {
-    const evictIdx = next.findIndex((t) => !isTabPinned(t) && t.id !== protectTabId);
+    const customersIdx = next.findIndex((t) => t.id === 'section:customers');
+    let evictIdx = -1;
+    if (customersIdx >= 0) {
+      // Protect section:customers and evict the rightmost (oldest) customer tab first
+      for (let i = next.length - 1; i >= 0; i -= 1) {
+        const t = next[i];
+        if (t.kind === 'customer' && t.id !== protectTabId) {
+          evictIdx = i;
+          break;
+        }
+      }
+      if (evictIdx === -1) {
+        for (let i = next.length - 1; i >= 0; i -= 1) {
+          const t = next[i];
+          if (!isTabPinned(t) && t.id !== 'section:customers' && t.id !== protectTabId) {
+            evictIdx = i;
+            break;
+          }
+        }
+      }
+    }
+    if (evictIdx === -1) {
+      evictIdx = next.findIndex((t) => !isTabPinned(t) && t.id !== protectTabId);
+    }
     if (evictIdx === -1) break;
     next = [...next.slice(0, evictIdx), ...next.slice(evictIdx + 1)];
   }
@@ -186,7 +209,13 @@ export function upsertCustomerWorkspaceTab(
     return { tabs: nextTabs, activeTabId: targetId, customerTab };
   }
   const customerTab = normalizeCustomerSubTab(explicitSubTab);
-  const nextTabs = enforceMaxTabs([...base, makeCustomerTab(customerId, customerTab)], targetId);
+  const newTab = makeCustomerTab(customerId, customerTab);
+  const customersIdx = base.findIndex((t) => t.id === 'section:customers');
+  const inserted =
+    customersIdx >= 0
+      ? [...base.slice(0, customersIdx + 1), newTab, ...base.slice(customersIdx + 1)]
+      : [...base, newTab];
+  const nextTabs = enforceMaxTabs(inserted, targetId);
   return { tabs: nextTabs, activeTabId: targetId, customerTab };
 }
 
