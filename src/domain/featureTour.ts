@@ -1,4 +1,4 @@
-export const FEATURE_TOUR_VERSION = '1.2.1-ui-tour';
+export const FEATURE_TOUR_VERSION = '1.2.2';
 export const FEATURE_TOUR_STORAGE_KEY = 'fcrm_feature_tour_seen_version';
 
 export type TourTargetTab = 'dashboard' | 'customers' | 'settings';
@@ -14,39 +14,37 @@ export interface FeatureTourStep {
 
 export const FEATURE_TOUR_STEPS: FeatureTourStep[] = [
   {
-    id: 'welcome',
-    badge: 'Ново',
-    title: 'Добре дошли в новия интерфейс на F CRM',
+    id: 'v122-welcome',
+    badge: 'v1.2.2',
+    title: 'Опростен мобилен интерфейс',
     description:
-      'F CRM е обновен с модерни карти, плавни анимации, интерактивни графики и нов изглед „Таблица“. Нека разгледаме новостите в кратка обиколка.',
+      'Тази версия улеснява работата от телефон: по-чиста горна лента, по-леки карти на клиентите и ново долно меню „Още“.',
     navigateTab: 'dashboard',
   },
   {
-    id: 'chrome-tabs',
-    badge: 'Раздели',
-    title: 'Раздели в стил Chrome',
+    id: 'v122-mobile-search',
+    badge: 'Търсене',
+    title: 'Едноредово търсене и филтри',
     description:
-      'Горната лента вече е в сив тон, а само активният раздел е бял. Можете да държите отворени няколко клиента и секции едновременно за бързо превключване.',
-    targetSelector: '[data-tour="workspace-tabs"]',
-    navigateTab: 'dashboard',
-  },
-  {
-    id: 'dashboard-charts',
-    badge: 'Анализ',
-    title: 'Живи графики по етапи и държави',
-    description:
-      'Виждайте броя активни клиенти по етап и най-активните държави в реално време. Натиснете върху стълб, за да преминете директно към списъка.',
-    targetSelector: '[data-tour="dashboard-charts"]',
-    navigateTab: 'dashboard',
-  },
-  {
-    id: 'customers-table',
-    badge: 'Таблица',
-    title: 'Нов изглед „Таблица“ и статус „Пасивен“',
-    description:
-      'До „Списък“ и „Табло“ вече има сортируема таблица с избор на видими колони. Клиентите в изчакване можете да преместите в статус „Пасивен“ с напомняне.',
+      'Филтрите на мобилен екран са прибрани зад бутона до търсачката, за да остава повече място за списъка с клиенти.',
     targetSelector: '[data-tour="customers-view-modes"]',
     navigateTab: 'customers',
+  },
+  {
+    id: 'v122-compact-cards',
+    badge: 'Карти',
+    title: 'По-леки карти на клиентите',
+    description:
+      'На телефон се виждат само фирмата, етапът, последният контакт и бързият бутон за WhatsApp.',
+    navigateTab: 'customers',
+  },
+  {
+    id: 'v122-more-menu',
+    badge: 'Меню',
+    title: 'Ново долно меню „Още“',
+    description:
+      'Долната лента показва Табло, Клиенти, Календар и „Още“. Дневник, Задачи, Екипен чат, Обновяване, Тема и Настройки са събрани в чекмеджето.',
+    navigateTab: 'dashboard',
   },
 ];
 

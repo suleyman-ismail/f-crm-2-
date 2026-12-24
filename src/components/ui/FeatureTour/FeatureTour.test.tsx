@@ -19,11 +19,11 @@ describe('FeatureTour', () => {
       />,
     );
 
-    expect(screen.getByText('Добре дошли в новия интерфейс на F CRM')).toBeInTheDocument();
+    expect(screen.getByText('Опростен мобилен интерфейс')).toBeInTheDocument();
     expect(screen.getByText('1 / 2')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Напред' }));
-    expect(screen.getByText('Раздели в стил Chrome')).toBeInTheDocument();
+    expect(screen.getByText('Едноредово търсене и филтри')).toBeInTheDocument();
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Завърши' }));

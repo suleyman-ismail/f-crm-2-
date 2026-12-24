@@ -267,8 +267,9 @@ export function CustomersListView() {
     [tagFilter, customerTags],
   );
 
+  const isStageFilterHidden = viewMode !== 'board' && statusTab === 'passive';
   const activeFilterCount =
-    (stageFilter !== 'all' ? 1 : 0) +
+    (!isStageFilterHidden && stageFilter !== 'all' ? 1 : 0) +
     (countryFilter !== 'all' ? 1 : 0) +
     (effectiveTagFilter !== 'all' ? 1 : 0) +
     (onlyInstallation ? 1 : 0);
@@ -287,13 +288,14 @@ export function CustomersListView() {
           return false;
         }
       }
-      if (stageFilter === 'active_all' && (isLostStage(c.stage) || isPassiveStage(c.stage) || c.stage === 'completed')) {
+      if (!isStageFilterHidden && stageFilter === 'active_all' && (isLostStage(c.stage) || isPassiveStage(c.stage) || c.stage === 'completed')) {
         return false;
       }
-      if (stageFilter === 'lost_all' && !isLostStage(c.stage)) {
+      if (!isStageFilterHidden && stageFilter === 'lost_all' && !isLostStage(c.stage)) {
         return false;
       }
       if (
+        !isStageFilterHidden &&
         stageFilter !== 'all' &&
         stageFilter !== 'active_all' &&
         stageFilter !== 'lost_all' &&
@@ -322,7 +324,7 @@ export function CustomersListView() {
         .toLowerCase()
         .includes(q);
     });
-  }, [customers, customerTags, query, viewMode, statusTab, stageFilter, countryFilter, effectiveTagFilter, onlyInstallation]);
+  }, [customers, customerTags, query, viewMode, statusTab, isStageFilterHidden, stageFilter, countryFilter, effectiveTagFilter, onlyInstallation]);
 
   const pinnedCustomers = useMemo(
     () =>
@@ -753,9 +755,11 @@ export function CustomersListView() {
                         onSelectLost={(lossType) => setLossTarget({ customer: c, lossType })}
                       />
                     </span>
-                    <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 sm:hidden">
-                      · {formatCompactLastContact(c.updatedAt)}
-                    </span>
+                    {formatCompactLastContact(c.updatedAt) && (
+                      <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 sm:hidden">
+                        · {formatCompactLastContact(c.updatedAt)}
+                      </span>
+                    )}
                     <span className="hidden sm:inline-flex">
                       <QuickStageMenu
                         customer={c}

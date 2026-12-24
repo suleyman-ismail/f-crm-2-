@@ -44,6 +44,7 @@ const MOBILE_NAV_ITEMS: Array<{
 
 export function AppShell({ children }: AppShellProps) {
   const activeTab = useCrmStore((s) => s.activeTab);
+  const selectedCustomerId = useCrmStore((s) => s.selectedCustomerId);
   const setActiveTab = useCrmStore((s) => s.setActiveTab);
   const setNewCustomerModalOpen = useCrmStore((s) => s.setNewCustomerModalOpen);
   const setGeneralChatOpen = useCrmStore((s) => s.setGeneralChatOpen);
@@ -88,6 +89,19 @@ export function AppShell({ children }: AppShellProps) {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [profileMenuOpen]);
+
+  useEffect(() => {
+    if (!moreMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreMenuOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [moreMenuOpen]);
+
+  useEffect(() => {
+    setMoreMenuOpen(false);
+  }, [activeTab, selectedCustomerId]);
   const pullRefresh = usePullToRefresh({
     enabled: Boolean(user),
     isRefreshing: syncing,
