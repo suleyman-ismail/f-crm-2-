@@ -1,0 +1,31 @@
+{
+  "name": "F CRM — Flexi Home",
+  "short_name": "F CRM",
+  "description": "Flexi Home CRM система за сглобяеми и мобилни къщи, клиенти, проекти, календар и дневник",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "bg",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
