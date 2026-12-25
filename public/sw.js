@@ -1,6 +1,6 @@
-// F CRM (Flexi Home) Service Worker v1.2.2
+// F CRM (Flexi Home) Service Worker v1.2.3
 // Cache-first for immutable Vite hashed assets & versioned icons/manifest + network-first (no-cache) HTML navigation + RFC 8291 encrypted & tickle fallback VAPID Web Push receiver
-const CACHE_NAME = 'f-crm-v1.2.2';
+const CACHE_NAME = 'f-crm-v1.2.3';
 const CORE_SHELL = [
   './',
   'index.html',

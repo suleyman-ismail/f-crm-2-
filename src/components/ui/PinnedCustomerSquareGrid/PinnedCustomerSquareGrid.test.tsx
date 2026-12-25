@@ -174,7 +174,7 @@ describe('PinnedCustomerSquareGrid & CustomersListView pinned/colored cards', ()
     expect(screen.queryByText('Balkan Modular EOOD')).not.toBeInTheDocument();
 
     // One-click reactivate
-    fireEvent.click(screen.getByRole('button', { name: 'Активирай' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Активирай Varna Wait EOOD' }));
     expect(updateCustomerStage).toHaveBeenCalledWith('cus_passive', 'new_lead', '', {
       suggestFollowUpToast: true,
     });

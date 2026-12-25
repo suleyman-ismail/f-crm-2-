@@ -19,11 +19,11 @@ describe('FeatureTour', () => {
       />,
     );
 
-    expect(screen.getByText('Опростен мобилен интерфейс')).toBeInTheDocument();
+    expect(screen.getByText('Тънки зебра редове и цветна линия')).toBeInTheDocument();
     expect(screen.getByText('1 / 2')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Напред' }));
-    expect(screen.getByText('Едноредово търсене и филтри')).toBeInTheDocument();
+    expect(screen.getByText('Фиксирани колони и бързо обаждане')).toBeInTheDocument();
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Завърши' }));

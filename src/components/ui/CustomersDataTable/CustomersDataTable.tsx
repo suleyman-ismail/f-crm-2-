@@ -13,7 +13,29 @@ import { Badge } from '@/components/ui/Badge/Badge';
 import { Button } from '@/components/ui/Button/Button';
 import { getStageDef } from '@/domain/constants';
 import { isLostStage, isPassiveStage } from '@/domain/stages';
-import type { Customer } from '@/types/crm';
+import type { Customer, CustomerStage } from '@/types/crm';
+
+function getTableStageStripe(stage: CustomerStage): string {
+  if (isLostStage(stage)) return '#E11D48';
+  if (isPassiveStage(stage)) return '#64748B';
+  switch (stage) {
+    case 'new_lead':
+      return '#0EA5E9';
+    case 'quote_preparing':
+    case 'quote_sent':
+      return '#F37321';
+    case 'accepted':
+    case 'completed':
+      return '#10B981';
+    case 'in_production':
+      return '#8B5CF6';
+    case 'delivered':
+    case 'in_installation':
+      return '#14B8A6';
+    default:
+      return '#D4D4D8';
+  }
+}
 
 interface CustomersDataTableProps {
   customers: Customer[];
@@ -218,10 +240,11 @@ export function CustomersDataTable({ customers, onOpenCustomer }: CustomersDataT
                     onOpenCustomer(row.original.id);
                   }
                 }}
-                className="cursor-pointer border-b border-zinc-100 transition-colors last:border-b-0 hover:bg-[#F37321]/6 focus-visible:bg-[#F37321]/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#F37321] dark:border-zinc-800/70 dark:hover:bg-[#F37321]/10"
+                style={{ borderInlineStartColor: getTableStageStripe(row.original.stage) }}
+                className="cursor-pointer border-b border-s-[3px] border-b-zinc-100 transition-colors odd:bg-white even:bg-zinc-50/75 last:border-b-0 hover:bg-[#F37321]/[0.06] focus-visible:bg-[#F37321]/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#F37321] dark:border-b-slate-800/70 dark:odd:bg-[#181E29] dark:even:bg-[#1F2735]/85 dark:hover:bg-[#F37321]/10"
               >
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="px-3.5 py-2.5 align-middle">
+                  <td key={cell.id} className="px-3.5 py-1.5 align-middle">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

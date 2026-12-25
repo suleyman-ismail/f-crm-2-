@@ -1,4 +1,4 @@
-export const FEATURE_TOUR_VERSION = '1.2.2';
+export const FEATURE_TOUR_VERSION = '1.2.3';
 export const FEATURE_TOUR_STORAGE_KEY = 'fcrm_feature_tour_seen_version';
 
 export type TourTargetTab = 'dashboard' | 'customers' | 'settings';
@@ -14,37 +14,28 @@ export interface FeatureTourStep {
 
 export const FEATURE_TOUR_STEPS: FeatureTourStep[] = [
   {
-    id: 'v122-welcome',
-    badge: 'v1.2.2',
-    title: 'Опростен мобилен интерфейс',
+    id: 'v123-zebra-rows',
+    badge: 'v1.2.3',
+    title: 'Тънки зебра редове и цветна линия',
     description:
-      'Тази версия улеснява работата от телефон: по-чиста горна лента, по-леки карти на клиентите и ново долно меню „Още“.',
-    navigateTab: 'dashboard',
-  },
-  {
-    id: 'v122-mobile-search',
-    badge: 'Търсене',
-    title: 'Едноредово търсене и филтри',
-    description:
-      'Филтрите на мобилен екран са прибрани зад бутона до търсачката, за да остава повече място за списъка с клиенти.',
-    targetSelector: '[data-tour="customers-view-modes"]',
+      'Списъкът с клиенти е по-компактен, с редуващи се светли нюанси и цветна линия по етап вляво за бързо разпознаване.',
     navigateTab: 'customers',
   },
   {
-    id: 'v122-compact-cards',
-    badge: 'Карти',
-    title: 'По-леки карти на клиентите',
+    id: 'v123-aligned-columns',
+    badge: 'Колони',
+    title: 'Фиксирани колони и бързо обаждане',
     description:
-      'На телефон се виждат само фирмата, етапът, последният контакт и бързият бутон за WhatsApp.',
+      'Фирма, Държава, Етап, Контакт и бутоните за WhatsApp и обаждане стоят подравнени на всеки ред.',
     navigateTab: 'customers',
   },
   {
-    id: 'v122-more-menu',
-    badge: 'Меню',
-    title: 'Ново долно меню „Още“',
+    id: 'v123-compact-tabs',
+    badge: 'Раздели',
+    title: 'По-изчистени раздели на клиента',
     description:
-      'Долната лента показва Табло, Клиенти, Календар и „Още“. Дневник, Задачи, Екипен чат, Обновяване, Тема и Настройки са събрани в чекмеджето.',
-    navigateTab: 'dashboard',
+      'Отпред са Обобщение, Бележки, Файлове/Оферти и Задачи; Оферти, Проекти, Цени и PDF и Логистика са в меню „Други“.',
+    navigateTab: 'customers',
   },
 ];
 

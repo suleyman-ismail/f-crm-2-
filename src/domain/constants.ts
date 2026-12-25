@@ -12,7 +12,7 @@ import type {
   UserRole,
 } from '@/types/crm';
 
-export const APP_VERSION = '1.2.2';
+export const APP_VERSION = '1.2.3';
 export const GENERAL_CHAT_ID = '__team_general__';
 
 export const PRICING_UNITS: Array<{ value: PricingUnit; label: string }> = [
@@ -255,6 +255,16 @@ export const LOGISTICS_OWNER_META: Record<
 };
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
+  {
+    version: '1.2.3',
+    releasedAt: '2026-12-25',
+    title: 'F CRM v1.2.3 — Тънък зебра списък и опростени раздели',
+    highlights: [
+      'Списъкът и таблицата с клиенти вече са с тънки зебра редове и цветна линия по етап вляво',
+      'Колоните Фирма, Държава, Етап, Контакт и бързите действия (WhatsApp/Обаждане) са подравнени на фиксирани позиции',
+      'Разделите в картата на клиента са съкратени до 4 основни (Обобщение, Бележки, Файлове/Оферти, Задачи), останалите са в меню „Други“',
+    ],
+  },
   {
     version: '1.2.2',
     releasedAt: '2026-12-24',

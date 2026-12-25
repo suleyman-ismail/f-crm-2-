@@ -240,21 +240,24 @@ export function CustomerDetailView({ customer, mode = 'page' }: CustomerDetailVi
   };
 
   const PRIMARY_TABS: Array<{ id: CustomerDetailTab; label: string; icon: typeof StickyNote; badge?: number }> = [
-    { id: 'timeline', label: 'Хронология', icon: Clock },
+    { id: 'timeline', label: 'Обобщение', icon: Clock },
     { id: 'notes', label: 'Бележки', icon: StickyNote, badge: notesCount },
-    { id: 'client_files', label: 'Файлове', icon: FileDown, badge: clientFilesCount },
+    { id: 'client_files', label: 'Файлове/Оферти', icon: FileDown, badge: clientFilesCount + ourDocsCount },
     { id: 'tasks', label: 'Задачи', icon: CheckSquare, badge: openTasksCount },
-    { id: 'projects', label: 'Проекти', icon: FolderKanban, badge: projectsCount },
   ];
 
   const SECONDARY_TABS: Array<{ id: CustomerDetailTab; label: string; icon: typeof StickyNote; badge?: number }> = [
     { id: 'our_docs', label: 'Оферти', icon: FileText, badge: ourDocsCount },
+    { id: 'projects', label: 'Проекти', icon: FolderKanban, badge: projectsCount },
     { id: 'pricing', label: 'Цени и PDF', icon: Calculator },
     { id: 'logistics', label: 'Логистика', icon: Container },
   ];
 
   const activeSecondaryTab = SECONDARY_TABS.find((t) => t.id === tab) ?? null;
-  const secondaryBadgeTotal = SECONDARY_TABS.reduce((sum, t) => sum + (t.badge ?? 0), 0);
+  const secondaryBadgeTotal = SECONDARY_TABS.filter((t) => t.id !== 'our_docs').reduce(
+    (sum, t) => sum + (t.badge ?? 0),
+    0,
+  );
 
   const isModal = mode === 'modal';
   const cardColorMeta = getCustomerCardColorMeta(customer.cardColor);
@@ -470,7 +473,7 @@ export function CustomerDetailView({ customer, mode = 'page' }: CustomerDetailVi
         />
       </div>
 
-      {/* Workspace Navigation Tabs (5 primary tabs + Други dropdown for secondary tools) */}
+      {/* Workspace Navigation Tabs (4 primary tabs + Други dropdown for secondary tools) */}
       <div className="flex items-center gap-1.5 pb-1">
         <div className="relative min-w-0 flex-1">
           <div
@@ -656,10 +659,16 @@ export function CustomerDetailView({ customer, mode = 'page' }: CustomerDetailVi
         {tab === 'projects' && <CustomerProjectsPanel customer={customer} />}
         {tab === 'notes' && <WorkspaceBoard customer={customer} bucket="note" />}
         {tab === 'client_files' && (
-          <WorkspaceBoard
-            customer={customer}
-            bucket="client_file"
-          />
+          <div className="space-y-4">
+            <WorkspaceBoard
+              customer={customer}
+              bucket="client_file"
+            />
+            <WorkspaceBoard
+              customer={customer}
+              bucket="our_doc"
+            />
+          </div>
         )}
         {tab === 'our_docs' && (
           <WorkspaceBoard
